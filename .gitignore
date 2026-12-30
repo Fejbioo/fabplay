@@ -1,7 +1,7 @@
 node_modules/
 dist/
+content/
 .env
 .env.*
 *.log
 .DS_Store
-content/
