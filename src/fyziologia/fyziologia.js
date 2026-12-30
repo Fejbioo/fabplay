@@ -108,10 +108,21 @@ export function initFyziologia() {
         const kapitola = kapitolyPodlaId.get(kapId)
         if (!kapitola) return
 
+        const jeNeoverena = normalizujText(kapitola.nazov).includes('neovereny obsah')
+        const neoverenaBanner = jeNeoverena
+            ? `
+                <div class="mb-6 inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-800">
+                    <span class="size-2 rounded-full bg-amber-500 shrink-0"></span>
+                    <span>Neoverený obsah – táto kapitola zatiaľ neprešla odbornou revíziou.</span>
+                </div>
+            `
+            : ''
+
         obsahContainer.innerHTML = `
             <div class="mb-8 pb-6 border-b border-slate-200">
                 <h1 class="font-serif text-2xl sm:text-4xl md:text-5xl leading-tight text-slate-900 break-words">${kapitola.nazov}</h1>
             </div>
+            ${neoverenaBanner}
             <div class="text-obsah text-slate-700 leading-relaxed space-y-4">
                 ${kapitola.obsah}
             </div>

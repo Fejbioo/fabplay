@@ -1,7 +1,7 @@
 node_modules/
 dist/
-.DS_Store
+.env
+.env.*
 *.log
-
-# Ak nechceš nahrávať zdrojové Word dokumenty do Gitu, odkomentuj:
-# content/docs/*.docx
+.DS_Store
+content/
