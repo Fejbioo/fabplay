@@ -1,3 +1,5 @@
+import { FEEDBACK_FORM_URL } from '../config.js'
+
 const NAV_LINKS = [
     { href: '/pages/fyziologia/', match: '/fyziologia/', label: 'Fyziológia' },
     { href: '/pages/materialy/', match: '/materialy/', label: 'Materiály' },
@@ -10,9 +12,8 @@ export function injectNavbar() {
 
     const path = window.location.pathname
 
-    const desktopItems = NAV_LINKS.map((link, idx) => {
+    const desktopItems = NAV_LINKS.map((link) => {
         const isActive = path.includes(link.match)
-        const prClass = idx === NAV_LINKS.length - 1 ? ' pr-0' : ''
         const stateClass = isActive
             ? 'text-slate-900 font-semibold'
             : 'text-slate-400 font-medium hover:text-slate-900'
@@ -20,7 +21,7 @@ export function injectNavbar() {
 
         return `
           <li>
-            <a href="${link.href}"${ariaCurrent} class="p-3.5${prClass} ${stateClass} transition-colors uppercase tracking-widest text-[11px]">
+            <a href="${link.href}"${ariaCurrent} class="p-3.5 ${stateClass} transition-colors uppercase tracking-widest text-[11px]">
               ${link.label}
             </a>
           </li>
@@ -51,6 +52,18 @@ export function injectNavbar() {
 
         <ul class="hidden md:flex items-center gap-4">
           ${desktopItems}
+          <li aria-hidden="true" class="h-4 w-px bg-slate-200 mx-1"></li>
+          <li>
+            <a
+              href="${FEEDBACK_FORM_URL}"
+              data-feedback-link
+              target="_blank"
+              rel="noopener noreferrer"
+              class="p-3.5 pr-0 text-slate-400 font-medium hover:text-slate-900 transition-colors uppercase tracking-widest text-[11px] inline-flex items-center gap-1">
+              <span>Spätná väzba</span>
+              <span aria-hidden="true" class="text-[10px] leading-none">↗</span>
+            </a>
+          </li>
         </ul>
 
         <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-600 hover:text-slate-900 transition-colors" aria-label="Menu">
@@ -67,6 +80,17 @@ export function injectNavbar() {
       <div id="mobile-dropdown" class="hidden md:hidden border-t border-slate-100 bg-slate-50">
         <ul class="flex flex-col px-6 py-4 gap-2">
           ${mobileItems}
+          <li class="pt-2 mt-1 border-t border-slate-200/80">
+            <a
+              href="${FEEDBACK_FORM_URL}"
+              data-feedback-link
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center gap-1.5 py-3 text-sm font-semibold text-slate-500 hover:text-blue-500 uppercase tracking-widest transition-colors">
+              <span>Spätná väzba</span>
+              <span aria-hidden="true" class="text-xs leading-none">↗</span>
+            </a>
+          </li>
         </ul>
       </div>
     </nav>

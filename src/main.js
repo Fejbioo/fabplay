@@ -1,10 +1,12 @@
 import './style.css'
 import { injectNavbar } from './components/navbar.js'
 import { injectFooter } from './components/footer.js'
+import { bindFeedbackLinks } from './config.js'
 
 // 1. Vloženie spoločných prvkov (zobrazia sa na každej stránke)
 injectNavbar()
 injectFooter()
+bindFeedbackLinks()
 
 // 2. Zistíme aktuálnu cestu v URL adrese
 const path = window.location.pathname
