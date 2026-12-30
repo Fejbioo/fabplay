@@ -271,7 +271,7 @@ export function initFyziologia() {
         obsahContainer.innerHTML = `
             ${notFoundBanner}
             <div class="mb-8 pb-6 border-b border-slate-200">
-                <h1 class="font-serif text-2xl sm:text-4xl md:text-5xl leading-tight text-slate-900 break-words">${escHtml(kapitola.nazov)}</h1>
+                <h1 class="font-serif text-2xl sm:text-4xl md:text-5xl leading-tight text-slate-900 wrap-break-word">${escHtml(kapitola.nazov)}</h1>
             </div>
             ${continueBanner}
             ${neoverenaBanner}
