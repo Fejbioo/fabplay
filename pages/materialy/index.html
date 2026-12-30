@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="sk">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <title>Materiály | Fabian Smolár</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&display=swap"
+            rel="stylesheet" />
+
+        <script type="module" src="/src/main.js"></script>
+
+        <!-- Google tag (gtag.js) -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-830M70HTRW"></script>
+        <script>
+            window.dataLayer = window.dataLayer || []
+            function gtag() {
+                dataLayer.push(arguments)
+            }
+            gtag('js', new Date())
+
+            gtag('config', 'G-830M70HTRW')
+        </script>
+    </head>
+
+    <body class="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col">
+        <div id="navbar"></div>
+
+        <main class="flex-1 w-full max-w-7xl mx-auto px-6 py-12 lg:py-20">
+            <div class="mb-12 max-w-2xl mx-auto text-center">
+                <h1 class="font-serif text-4xl md:text-5xl leading-tight mb-6 mt-2">
+                    Študijné materiály
+                </h1>
+                <p class="text-slate-500 text-lg leading-relaxed">
+                    Zbierka mojich poznámok, vypracovaných otázok a Anki kartičiek. Všetko je voľne
+                    dostupné na stiahnutie. Dúfam, že ti to uľahčí štúdium.
+                </p>
+                <p class="text-sm text-amber-500/80 leading-relaxed mt-4">
+                    V poznámkach môžu byť chyby (a určite aj sú). Nepoužívajte moje poznámky ako
+                    hlavný zdroj. Ďakujem.
+                </p>
+                <p class="text-sm text-amber-500/80 leading-relaxed mt-4">
+                    Ak nájdete akúkoľvek chybu, prosím dajte mi vedieť (msg) — opravím ju čo
+                    najskôr.
+                </p>
+            </div>
+
+            <!-- Vyhľadávanie a filtre -->
+            <div class="max-w-2xl mx-auto mb-12">
+                <div class="mb-5 flex items-center justify-center gap-3 flex-wrap">
+                    <div class="relative flex-1 min-w-48">
+                        <svg
+                            class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none size-4"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="2"
+                            stroke="currentColor"
+                            aria-hidden="true">
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="m21 21-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0Z" />
+                        </svg>
+                        <input
+                            class="w-full py-2.5 pr-3.5 pl-9 border border-slate-200 rounded-lg bg-white text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-slate-400"
+                            type="search"
+                            id="materialySearch"
+                            placeholder="Hľadať materiál, tému…"
+                            autocomplete="off" />
+                    </div>
+                    <span class="text-sm text-slate-500 whitespace-nowrap" id="materialyCount"></span>
+                </div>
+
+                <!-- Filtre predmetov — vypĺňa sa z materialy-data.js -->
+                <div class="flex gap-2 flex-wrap justify-center" id="subjectFilters"></div>
+
+                <!-- Pod-filtre sekcií (zobrazia sa pre predmet s viacerými sekciami) -->
+                <div class="hidden" id="subFilters"></div>
+            </div>
+
+            <!-- Zoznam sekcií a kariet — vypĺňa sa z materialy-data.js -->
+            <div id="materialyList"></div>
+
+            <!-- Empty state -->
+            <p class="hidden text-center py-14 text-slate-500 text-sm" id="materialyEmpty">
+                Žiadne materiály nevyhovujú tvojmu hľadaniu.
+            </p>
+        </main>
+
+        <div id="footer"></div>
+    </body>
+</html>

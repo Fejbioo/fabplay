@@ -1,0 +1,87 @@
+const NAV_LINKS = [
+    { href: '/pages/fyziologia/', match: '/fyziologia/', label: 'Fyziológia' },
+    { href: '/pages/materialy/', match: '/materialy/', label: 'Materiály' },
+    { href: '/pages/embryologia/', match: '/embryologia/', label: 'Embryológia' },
+]
+
+export function injectNavbar() {
+    const el = document.getElementById('navbar')
+    if (!el) return
+
+    const path = window.location.pathname
+
+    const desktopItems = NAV_LINKS.map((link, idx) => {
+        const isActive = path.includes(link.match)
+        const prClass = idx === NAV_LINKS.length - 1 ? ' pr-0' : ''
+        const stateClass = isActive
+            ? 'text-slate-900 font-semibold'
+            : 'text-slate-400 font-medium hover:text-slate-900'
+        const ariaCurrent = isActive ? ' aria-current="page"' : ''
+
+        return `
+          <li>
+            <a href="${link.href}"${ariaCurrent} class="p-3.5${prClass} ${stateClass} transition-colors uppercase tracking-widest text-[11px]">
+              ${link.label}
+            </a>
+          </li>
+        `
+    }).join('')
+
+    const mobileItems = NAV_LINKS.map((link) => {
+        const isActive = path.includes(link.match)
+        const stateClass = isActive ? 'text-blue-500' : 'text-slate-600 hover:text-blue-500'
+        const ariaCurrent = isActive ? ' aria-current="page"' : ''
+
+        return `
+          <li>
+            <a href="${link.href}"${ariaCurrent} class="block py-3 text-sm font-semibold ${stateClass} uppercase tracking-widest transition-colors">
+              ${link.label}
+            </a>
+          </li>
+        `
+    }).join('')
+
+    el.outerHTML = `
+    <nav class="sticky top-0 z-50 bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
+        
+        <a href="/" class="p-2 pl-0 font-serif text-xl text-slate-900 hover:text-slate-600 transition-colors shrink-0">
+          Fabian <em class="text-blue-400 not-italic">Smolár</em>
+        </a>
+
+        <ul class="hidden md:flex items-center gap-4">
+          ${desktopItems}
+        </ul>
+
+        <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-600 hover:text-slate-900 transition-colors" aria-label="Menu">
+          <svg id="icon-menu-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg id="icon-menu-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+      </div>
+
+      <div id="mobile-dropdown" class="hidden md:hidden border-t border-slate-100 bg-slate-50">
+        <ul class="flex flex-col px-6 py-4 gap-2">
+          ${mobileItems}
+        </ul>
+      </div>
+    </nav>
+  `
+
+    const btn = document.getElementById('mobile-menu-btn')
+    const dropdown = document.getElementById('mobile-dropdown')
+    const iconOpen = document.getElementById('icon-menu-open')
+    const iconClose = document.getElementById('icon-menu-close')
+
+    if (btn && dropdown) {
+        btn.addEventListener('click', () => {
+            dropdown.classList.toggle('hidden')
+            iconOpen.classList.toggle('hidden')
+            iconClose.classList.toggle('hidden')
+        })
+    }
+}
