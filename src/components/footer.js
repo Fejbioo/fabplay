@@ -14,7 +14,7 @@ export function injectFooter() {
         
         <div class="flex items-center gap-4">
           <span class="text-xs text-slate-400 tracking-wide">
-            fabplay.site · 2026
+            fabplay.fyi · 2026
           </span>
         </div>
 
