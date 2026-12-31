@@ -162,7 +162,7 @@ function renderSidebar(normalizovanyDotaz = '', fulltextIndex = null) {
 
             return `
             <div class="mb-6">
-                <h3 class="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 mb-2 px-3">
+                <h3 class="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 dark:text-stone-400 mb-2 px-3">
                     ${kategoria.kategoria}
                 </h3>
                 <ul class="flex flex-col gap-0.5">
@@ -182,7 +182,7 @@ function renderSidebar(normalizovanyDotaz = '', fulltextIndex = null) {
                             <button
                                 type="button"
                                 data-id="${escHtml(kap.id)}"${neoverenaAttr}
-                                class="kapitola-btn w-full text-left px-3 py-2 text-[14px] text-slate-600 dark:text-slate-300 rounded-md hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors flex items-start justify-between gap-2"
+                                class="kapitola-btn w-full text-left px-3 py-2 text-[14px] text-slate-600 dark:text-stone-300 rounded-md hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors flex items-start justify-between gap-2"
                             >
                                 <span class="min-w-0">${escHtml(nazov)}</span>
                                 ${neoverenaBodka}
@@ -200,7 +200,7 @@ function renderSidebar(normalizovanyDotaz = '', fulltextIndex = null) {
     if (obsahSidebaru.trim()) return obsahSidebaru
 
     return `
-        <p class="px-3 py-2 text-sm text-slate-400">
+        <p class="px-3 py-2 text-sm text-slate-400 dark:text-stone-400">
             Pre zadaný výraz sa nenašli žiadne kapitoly.
         </p>
     `
@@ -215,7 +215,7 @@ export function initFyziologia() {
 
     if (vsetkyKapitoly.length === 0) {
         obsahContainer.innerHTML = `
-            <p class="text-slate-400 text-sm px-4 py-6">Žiadne kapitoly sa nenašli.</p>
+            <p class="text-slate-400 dark:text-stone-400 text-sm px-4 py-6">Žiadne kapitoly sa nenašli.</p>
         `
         return
     }
@@ -236,9 +236,9 @@ export function initFyziologia() {
             id="kapitola-search"
             type="search"
             placeholder="Vyhľadať slovo..."
-            class="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 dark:focus:ring-emerald-900 focus:border-emerald-400 dark:focus:border-emerald-600"
+            class="w-full rounded-md border border-slate-200 dark:border-stone-700 bg-white dark:bg-[#1c1b19] px-3 py-2 text-sm text-slate-700 dark:text-stone-200 placeholder:text-slate-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 dark:focus:ring-emerald-900 focus:border-emerald-400 dark:focus:border-emerald-600"
         />
-        <p id="kapitola-search-status" class="mt-1.5 px-1 text-[11px] text-slate-400 hidden" aria-live="polite"></p>
+        <p id="kapitola-search-status" class="mt-1.5 px-1 text-[11px] text-slate-400 dark:text-stone-400 hidden" aria-live="polite"></p>
     `
     sidebar.insertBefore(searchWrapper, sidebarContainer)
     const searchInput = document.getElementById('kapitola-search')
@@ -315,8 +315,8 @@ export function initFyziologia() {
 
     function vytvorHlavicku(kapitola) {
         return `
-            <div class="mb-8 pb-6 border-b border-slate-200 dark:border-slate-800">
-                <h1 class="font-serif text-2xl sm:text-4xl md:text-5xl leading-tight text-slate-900 dark:text-slate-100 wrap-break-word">${escHtml(kapitola.cistyNazov)}</h1>
+            <div class="mb-8 pb-6 border-b border-slate-200 dark:border-stone-800">
+                <h1 class="font-serif text-2xl sm:text-4xl md:text-5xl leading-tight text-slate-900 dark:text-stone-100 wrap-break-word">${escHtml(kapitola.cistyNazov)}</h1>
             </div>
         `
     }
@@ -331,7 +331,7 @@ export function initFyziologia() {
                 <a
                     href="${escHtml(vytvorUrlPreKapitolu(prevKap))}"
                     data-kap-id="${escHtml(prevKap.id)}"
-                    class="kapitola-nav-link inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
+                    class="kapitola-nav-link inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 dark:border-stone-700 bg-white dark:bg-[#1c1b19] text-sm font-semibold text-slate-700 dark:text-stone-200 hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
                 >
                     ← Predchádzajúca
                 </a>
@@ -343,7 +343,7 @@ export function initFyziologia() {
                 <a
                     href="${escHtml(vytvorUrlPreKapitolu(nextKap))}"
                     data-kap-id="${escHtml(nextKap.id)}"
-                    class="kapitola-nav-link inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
+                    class="kapitola-nav-link inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 dark:border-stone-700 bg-white dark:bg-[#1c1b19] text-sm font-semibold text-slate-700 dark:text-stone-200 hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
                 >
                     Ďalšia →
                 </a>
@@ -351,7 +351,7 @@ export function initFyziologia() {
             : ''
 
         return `
-            <nav aria-label="Navigácia medzi kapitolami" class="mt-12 pt-6 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+            <nav aria-label="Navigácia medzi kapitolami" class="mt-12 pt-6 border-t border-slate-200 dark:border-stone-800 flex items-center justify-between gap-4">
                 ${prevBtn}
                 ${nextBtn}
             </nav>
@@ -408,7 +408,7 @@ export function initFyziologia() {
                         <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-0.5">
                             Pokračovať tam, kde si skončil
                         </p>
-                        <p class="text-sm font-medium text-slate-800 dark:text-slate-100 line-clamp-2">
+                        <p class="text-sm font-medium text-slate-800 dark:text-stone-100 line-clamp-2">
                             ${escHtml(poslednaKapitola.cistyNazov)}
                         </p>
                     </div>
@@ -437,7 +437,7 @@ export function initFyziologia() {
             ${vytvorHlavicku(kapitola)}
             ${continueBanner}
             ${neoverenaBanner}
-            <div class="text-obsah text-slate-700 dark:text-slate-300 leading-relaxed space-y-4">
+            <div class="text-obsah text-slate-700 dark:text-stone-300 leading-relaxed space-y-4">
                 ${obsahHtml}
             </div>
             ${vytvorSpodnuNavigaciu(kapitola)}
@@ -466,12 +466,12 @@ export function initFyziologia() {
             ${vytvorNotFoundBanner(notFound)}
             ${vytvorHlavicku(kapitola)}
             <div role="status" aria-live="polite" class="space-y-4 py-2 animate-pulse">
-                <p class="text-sm text-slate-400">Načítavam kapitolu…</p>
-                <div class="h-4 bg-slate-100 dark:bg-slate-800 rounded w-11/12"></div>
-                <div class="h-4 bg-slate-100 dark:bg-slate-800 rounded w-full"></div>
-                <div class="h-4 bg-slate-100 dark:bg-slate-800 rounded w-4/5"></div>
-                <div class="h-4 bg-slate-100 dark:bg-slate-800 rounded w-5/6 mt-6"></div>
-                <div class="h-4 bg-slate-100 dark:bg-slate-800 rounded w-2/3"></div>
+                <p class="text-sm text-slate-400 dark:text-stone-400">Načítavam kapitolu…</p>
+                <div class="h-4 bg-slate-100 dark:bg-stone-800 rounded w-11/12"></div>
+                <div class="h-4 bg-slate-100 dark:bg-stone-800 rounded w-full"></div>
+                <div class="h-4 bg-slate-100 dark:bg-stone-800 rounded w-4/5"></div>
+                <div class="h-4 bg-slate-100 dark:bg-stone-800 rounded w-5/6 mt-6"></div>
+                <div class="h-4 bg-slate-100 dark:bg-stone-800 rounded w-2/3"></div>
             </div>
             ${vytvorSpodnuNavigaciu(kapitola)}
         `
@@ -510,7 +510,7 @@ export function initFyziologia() {
             btn.classList.toggle('dark:text-emerald-300', jeAktivne)
             btn.classList.toggle('font-semibold', jeAktivne)
             btn.classList.toggle('text-slate-600', !jeAktivne)
-            btn.classList.toggle('dark:text-slate-300', !jeAktivne)
+            btn.classList.toggle('dark:text-stone-300', !jeAktivne)
             if (jeAktivne) {
                 btn.setAttribute('aria-current', 'page')
                 aktivneTlacidlo = btn

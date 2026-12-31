@@ -71,7 +71,7 @@ function renderKarta(stage) {
         type="button"
         data-lightbox-id="${stage.id}"
         aria-label="Zväčšiť obrázok: ${stage.nazov}"
-        class="group block w-full overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs hover:shadow-md transition-shadow cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-blue-400"
+        class="group block w-full overflow-hidden rounded-xl border border-slate-200/80 dark:border-stone-700/80 shadow-xs hover:shadow-md transition-shadow cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-blue-400"
       >
         <img
           src="${stage.obrazok}"
@@ -83,7 +83,7 @@ function renderKarta(stage) {
       </button>
       ${
           stage.obrazokPopis
-              ? `<figcaption class="text-xs text-slate-400 italic mt-2 text-center">${stage.obrazokPopis}</figcaption>`
+              ? `<figcaption class="text-xs text-slate-400 dark:text-stone-400 italic mt-2 text-center">${stage.obrazokPopis}</figcaption>`
               : ''
       }
     </figure>
@@ -93,7 +93,7 @@ function renderKarta(stage) {
     const body = stage.body
         .map(
             (bod) => `
-    <li class="flex items-start gap-3 text-[14px] leading-relaxed text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/70 rounded-lg px-4 py-3 border border-slate-100 dark:border-slate-800">
+    <li class="flex items-start gap-3 text-[14px] leading-relaxed text-slate-700 dark:text-stone-200 bg-slate-50 dark:bg-stone-800/60 rounded-lg px-4 py-3 border border-slate-100 dark:border-stone-800">
       <span class="${f.sipka} font-bold mt-0.5 shrink-0">→</span>
       <span>${bod}</span>
     </li>
@@ -123,26 +123,26 @@ function renderKarta(stage) {
             : ''
 
     return `
-    <section id="${stage.id}" class="stage-section bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+    <section id="${stage.id}" class="stage-section bg-white dark:bg-[#1c1b19] border border-slate-200 dark:border-stone-800 rounded-xl overflow-hidden">
 
-      <div class="flex items-center gap-4 px-5 sm:px-7 py-5 border-b border-slate-100 dark:border-slate-800">
+      <div class="flex items-center gap-4 px-5 sm:px-7 py-5 border-b border-slate-100 dark:border-stone-800">
         <div class="min-w-0">
           <div class="flex items-center flex-wrap gap-2 mb-1">
             <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full ${f.badge}">${stage.den}</span>
-            <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400">${stage.tyzden}</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-stone-800 text-slate-400 dark:text-stone-400">${stage.tyzden}</span>
           </div>
-          <h2 class="font-serif text-xl sm:text-2xl leading-tight break-words text-slate-900 dark:text-slate-100">
+          <h2 class="font-serif text-xl sm:text-2xl leading-tight break-words text-slate-900 dark:text-stone-100">
             ${stage.nazov}
-            <em class="block sm:inline text-slate-400 font-sans text-sm sm:text-base font-normal not-italic mt-1 sm:mt-0 sm:ml-2">${stage.podnazov}</em>
+            <em class="block sm:inline text-slate-400 dark:text-stone-400 font-sans text-sm sm:text-base font-normal not-italic mt-1 sm:mt-0 sm:ml-2">${stage.podnazov}</em>
           </h2>
         </div>
       </div>
 
       <div class="px-5 sm:px-7 py-6 flex flex-col gap-6">
-        <p class="text-[15px] leading-[1.8] text-slate-600 dark:text-slate-300 border-l-4 ${f.pruh} pl-4">${stage.popis}</p>
+        <p class="text-[15px] leading-[1.8] text-slate-600 dark:text-stone-300 border-l-4 ${f.pruh} pl-4">${stage.popis}</p>
         ${obrazok}
         <div>
-          <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 mb-3">Kľúčové body</p>
+          <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 dark:text-stone-400 mb-3">Kľúčové body</p>
           <ul class="flex flex-col gap-2">${body}</ul>
         </div>
         ${klinika}
@@ -156,10 +156,10 @@ function renderSidebar(stage) {
     const f = farby[stage.farba] || farby['blue']
 
     return `
-    <a href="#${stage.id}" class="nav-stage group flex items-center gap-2.5 px-3 py-2 rounded-md text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" data-farba="${stage.farba}">
+    <a href="#${stage.id}" class="nav-stage group flex items-center gap-2.5 px-3 py-2 rounded-md text-slate-700 dark:text-stone-200 hover:bg-slate-100 dark:hover:bg-stone-800 transition-colors" data-farba="${stage.farba}">
       <div class="w-2 h-2 rounded-full shrink-0 ${f.sidebarDot}"></div>
       <div>
-        <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">${stage.den}</div>
+        <div class="text-[10px] font-semibold text-slate-400 dark:text-stone-400 uppercase tracking-wide">${stage.den}</div>
         <div class="text-[13px] font-semibold leading-tight">${stage.nazov}</div>
       </div>
     </a>

@@ -21,8 +21,8 @@ export function injectNavbar() {
     const desktopItems = NAV_LINKS.map((link) => {
         const isActive = matchesSection(path, link.slug)
         const stateClass = isActive
-            ? 'text-slate-900 dark:text-slate-100 font-semibold'
-            : 'text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-100'
+            ? 'text-slate-900 dark:text-stone-100 font-semibold'
+            : 'text-slate-400 dark:text-stone-400 font-medium hover:text-slate-900 dark:hover:text-stone-100'
         const ariaCurrent = isActive ? ' aria-current="page"' : ''
 
         return `
@@ -38,7 +38,7 @@ export function injectNavbar() {
         const isActive = matchesSection(path, link.slug)
         const stateClass = isActive
             ? 'text-blue-500 dark:text-blue-400'
-            : 'text-slate-600 dark:text-slate-300 hover:text-blue-500 dark:hover:text-blue-400'
+            : 'text-slate-600 dark:text-stone-300 hover:text-blue-500 dark:hover:text-blue-400'
         const ariaCurrent = isActive ? ' aria-current="page"' : ''
 
         return `
@@ -51,24 +51,24 @@ export function injectNavbar() {
     }).join('')
 
     el.outerHTML = `
-    <nav class="sticky top-0 z-50 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-colors">
+    <nav class="sticky top-0 z-50 bg-white dark:bg-[#1c1b19] border-b border-slate-200 dark:border-stone-800 transition-colors">
       <div class="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between gap-4">
         
-        <a href="/" class="p-2 pl-0 font-serif text-xl text-slate-900 dark:text-slate-100 hover:text-slate-600 dark:hover:text-slate-300 transition-colors shrink-0">
+        <a href="/" class="p-2 pl-0 font-serif text-xl text-slate-900 dark:text-stone-100 hover:text-slate-600 dark:hover:text-stone-300 transition-colors shrink-0">
           Fabian <em class="text-blue-400 not-italic">Smolár</em>
         </a>
 
         <div class="flex items-center gap-1 md:gap-3">
           <ul class="hidden md:flex items-center gap-4">
             ${desktopItems}
-            <li aria-hidden="true" class="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-1"></li>
+            <li aria-hidden="true" class="h-4 w-px bg-slate-200 dark:bg-stone-700 mx-1"></li>
             <li>
               <a
                 href="${FEEDBACK_FORM_URL}"
                 data-feedback-link
                 target="_blank"
                 rel="noopener noreferrer"
-                class="p-3.5 pr-2 text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-100 transition-colors uppercase tracking-widest text-[11px] inline-flex items-center gap-1">
+                class="p-3.5 pr-2 text-slate-400 dark:text-stone-400 font-medium hover:text-slate-900 dark:hover:text-stone-100 transition-colors uppercase tracking-widest text-[11px] inline-flex items-center gap-1">
                 <span>Spätná väzba</span>
                 <span aria-hidden="true" class="text-[10px] leading-none">↗</span>
               </a>
@@ -78,7 +78,7 @@ export function injectNavbar() {
           <button
             id="theme-toggle"
             type="button"
-            class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            class="p-2 rounded-lg text-slate-500 dark:text-stone-400 hover:text-slate-900 dark:hover:text-stone-100 hover:bg-slate-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
             aria-label="Prepnúť na tmavý režim"
             aria-pressed="false"
             title="Prepnúť na tmavý režim">
@@ -93,7 +93,7 @@ export function injectNavbar() {
           <button
             id="mobile-menu-btn"
             type="button"
-            class="md:hidden p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+            class="md:hidden p-2 text-slate-600 dark:text-stone-300 hover:text-slate-900 dark:hover:text-stone-100 transition-colors"
             aria-label="Otvoriť menu"
             aria-controls="mobile-dropdown"
             aria-expanded="false">
@@ -108,16 +108,16 @@ export function injectNavbar() {
 
       </div>
 
-      <div id="mobile-dropdown" class="hidden md:hidden border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+      <div id="mobile-dropdown" class="hidden md:hidden border-t border-slate-100 dark:border-stone-800 bg-slate-50 dark:bg-[#141312]">
         <ul class="flex flex-col px-6 py-4 gap-2">
           ${mobileItems}
-          <li class="pt-2 mt-1 border-t border-slate-200/80 dark:border-slate-800">
+          <li class="pt-2 mt-1 border-t border-slate-200/80 dark:border-stone-800">
             <a
               href="${FEEDBACK_FORM_URL}"
               data-feedback-link
               target="_blank"
               rel="noopener noreferrer"
-              class="flex items-center gap-1.5 py-3 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-blue-500 dark:hover:text-blue-400 uppercase tracking-widest transition-colors">
+              class="flex items-center gap-1.5 py-3 text-sm font-semibold text-slate-500 dark:text-stone-400 hover:text-blue-500 dark:hover:text-blue-400 uppercase tracking-widest transition-colors">
               <span>Spätná väzba</span>
               <span aria-hidden="true" class="text-xs leading-none">↗</span>
             </a>

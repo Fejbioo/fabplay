@@ -50,7 +50,7 @@
         <script type="module" src="/src/main.js"></script>
     </head>
 
-    <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col transition-colors">
+    <body class="bg-slate-50 dark:bg-[#141312] text-slate-900 dark:text-stone-100 font-sans min-h-screen flex flex-col transition-colors">
         <div id="navbar"></div>
 
         <!--HAMBURGER TLAČIDLO — zobrazí sa pod 1280px-->
@@ -60,7 +60,7 @@
             aria-label="Otvoriť menu"
             aria-controls="sidebar"
             aria-expanded="false"
-            class="xl:hidden fixed bottom-6 right-6 z-50 w-12 h-12 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 rounded-full shadow-lg flex items-center justify-center hover:bg-slate-700 dark:hover:bg-white transition-colors">
+            class="xl:hidden fixed bottom-6 right-6 z-50 w-12 h-12 bg-slate-900 dark:bg-stone-100 text-white dark:text-stone-900 rounded-full shadow-lg flex items-center justify-center hover:bg-slate-700 dark:hover:bg-white transition-colors">
             <svg
                 id="icon-open"
                 class="w-5 h-5"
@@ -88,13 +88,13 @@
         <div id="fyziologia-layout" class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-20 sm:pt-6 xl:py-6 flex gap-10 items-start">
             <aside
                 id="sidebar"
-                class="fixed top-0 left-0 z-40 h-screen w-72 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 pt-20 pb-6 px-4 overflow-y-auto">
+                class="fixed top-0 left-0 z-40 h-screen w-72 max-w-[85vw] bg-white dark:bg-[#1c1b19] border-r border-slate-200 dark:border-stone-800 pt-20 pb-6 px-4 overflow-y-auto">
                 <nav id="sidebar-nav" class="flex flex-col"></nav>
             </aside>
 
             <main
                 id="fyziologia-main"
-                class="flex-1 min-w-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 md:p-8 min-h-[80vh] mt-2.5 transition-colors">
+                class="flex-1 min-w-0 bg-white dark:bg-[#1c1b19] border border-slate-200 dark:border-stone-800 rounded-2xl p-4 md:p-8 min-h-[80vh] mt-2.5 transition-colors">
                 <div class="xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start xl:gap-4">
                     <div id="obsah-kapitoly" class="min-w-0"></div>
                     <div class="hidden xl:flex">
@@ -105,7 +105,7 @@
                             aria-label="Skryť menu"
                             aria-controls="sidebar"
                             aria-expanded="true"
-                            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-sm hover:border-slate-300 dark:hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 dark:border-stone-700 bg-white dark:bg-[#1c1b19] text-slate-700 dark:text-stone-200 shadow-sm hover:border-slate-300 dark:hover:border-stone-500 hover:bg-slate-50 dark:hover:bg-stone-800 transition-colors cursor-pointer">
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 viewBox="0 0 24 24"

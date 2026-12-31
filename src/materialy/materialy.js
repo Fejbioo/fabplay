@@ -8,9 +8,9 @@ import { PREDMETY, SEKCIE } from './materialy-data.js'
 const PILL_BASE =
     'filter-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold uppercase tracking-widest cursor-pointer transition-colors select-none'
 const PILL_INACTIVE =
-    'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-500 hover:text-slate-900 dark:hover:text-white'
+    'border-slate-200 dark:border-stone-700 bg-white dark:bg-[#1c1b19] text-slate-600 dark:text-stone-300 hover:border-slate-400 dark:hover:border-stone-500 hover:text-slate-900 dark:hover:text-white'
 const PILL_DEFAULT_ACTIVE =
-    'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
+    'border-slate-900 bg-slate-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
 
 const SUB_PILL_BASE =
     'sub-pill inline-flex items-center px-3 py-1 rounded-full border text-xs font-medium cursor-pointer transition-colors select-none'
@@ -77,14 +77,14 @@ function renderKarta(item) {
                     href="${escHtml(item.subor)}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex items-center justify-center py-2.5 px-3 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-900 dark:hover:border-slate-400 hover:text-slate-900 dark:hover:text-white text-sm font-semibold rounded-lg transition-colors text-center"
+                    class="inline-flex items-center justify-center py-2.5 px-3 border border-slate-300 dark:border-stone-700 text-slate-700 dark:text-stone-200 hover:border-slate-900 dark:hover:border-stone-400 hover:text-slate-900 dark:hover:text-white text-sm font-semibold rounded-lg transition-colors text-center"
                 >
                     Náhľad
                 </a>
                 <a
                     href="${escHtml(item.subor)}"
                     download="${escHtml(item.download)}"
-                    class="inline-flex items-center justify-center py-2.5 px-3 bg-slate-900 hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white text-white text-sm font-semibold rounded-lg transition-colors text-center"
+                    class="inline-flex items-center justify-center py-2.5 px-3 bg-slate-900 hover:bg-slate-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white text-white text-sm font-semibold rounded-lg transition-colors text-center"
                 >
                     Stiahnuť
                 </a>
@@ -92,18 +92,18 @@ function renderKarta(item) {
         `
 
     return `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all flex flex-col h-full">
+        <div class="bg-white dark:bg-[#1c1b19] border border-slate-200 dark:border-stone-800 rounded-xl p-6 hover:shadow-md hover:border-slate-300 dark:hover:border-stone-700 transition-all flex flex-col h-full">
             <div class="flex items-start justify-between mb-4">
                 ${icon}
-                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">
+                <span class="text-xs font-bold text-slate-400 dark:text-stone-400 uppercase tracking-wider bg-slate-100 dark:bg-stone-800 px-2 py-1 rounded">
                     ${escHtml(item.typ)} • ${escHtml(item.velkost)}
                 </span>
             </div>
             <div class="flex-1">
-                <h3 class="font-bold text-lg text-slate-900 dark:text-slate-100 ${hasPopis ? 'mb-2' : 'mb-6'}">${escHtml(item.nazov)}</h3>
+                <h3 class="font-bold text-lg text-slate-900 dark:text-stone-100 ${hasPopis ? 'mb-2' : 'mb-6'}">${escHtml(item.nazov)}</h3>
                 ${
                     hasPopis
-                        ? `<p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-6">${escHtml(item.popis)}</p>`
+                        ? `<p class="text-sm text-slate-500 dark:text-stone-400 leading-relaxed mb-6">${escHtml(item.popis)}</p>`
                         : ''
                 }
             </div>
@@ -114,8 +114,8 @@ function renderKarta(item) {
 
 function renderComingSoon() {
     return `
-        <div class="bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center h-full min-h-62.5">
-            <p class="text-slate-400 dark:text-slate-500 text-sm font-medium">
+        <div class="bg-slate-50 dark:bg-[#1c1b19]/60 border border-slate-200 dark:border-stone-800 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center h-full min-h-62.5">
+            <p class="text-slate-400 dark:text-stone-500 text-sm font-medium">
                 Ďalšie materiály sa pripravujú...
             </p>
         </div>
@@ -248,9 +248,9 @@ export function initMaterialy() {
 
             htmlParts.push(`
                 <section class="mb-14">
-                    <div class="flex items-baseline justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4 mb-6">
-                        <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-100">${escHtml(sekcia.nazov)}</h2>
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 whitespace-nowrap">
+                    <div class="flex items-baseline justify-between gap-4 border-b border-slate-200 dark:border-stone-800 pb-4 mb-6">
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-stone-100">${escHtml(sekcia.nazov)}</h2>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-stone-400 whitespace-nowrap">
                             ${matched.length} ${sklonujMaterial(matched.length)}
                         </span>
                     </div>

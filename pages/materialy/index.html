@@ -50,7 +50,7 @@
         <script type="module" src="/src/main.js"></script>
     </head>
 
-    <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col transition-colors">
+    <body class="bg-slate-50 dark:bg-[#141312] text-slate-900 dark:text-stone-100 font-sans min-h-screen flex flex-col transition-colors">
         <div id="navbar"></div>
 
         <main class="flex-1 w-full max-w-7xl mx-auto px-6 py-12 lg:py-20">
@@ -58,20 +58,20 @@
                 <h1 class="font-serif text-4xl md:text-5xl leading-tight mb-6 mt-2">
                     Študijné materiály
                 </h1>
-                <p class="text-slate-500 dark:text-slate-400 text-lg leading-relaxed">
+                <p class="text-slate-500 dark:text-stone-400 text-lg leading-relaxed">
                     Zbierka mojich poznámok, vypracovaných otázok a Anki kartičiek. Všetko je voľne
                     dostupné na stiahnutie. Dúfam, že ti to uľahčí štúdium.
                 </p>
-                <p class="text-sm text-amber-500/80 leading-relaxed mt-4">
-                    V poznámkach môžu byť chyby (a určite aj sú). Nepoužívajte moje poznámky ako
+                <p class="text-sm text-slate-500 dark:text-stone-400 leading-relaxed mt-4">
+                    V poznámkach môžu byť chyby (a určite aj sú). Nepoužívaj moje poznámky ako
                     hlavný zdroj. Ďakujem.
                 </p>
-                <p class="text-sm text-amber-500/80 leading-relaxed mt-4">
-                    Ak nájdete chybu alebo máte nápad na vylepšenie, dajte mi prosím vedieť cez
+                <p class="text-sm text-slate-500 dark:text-stone-400 leading-relaxed mt-4">
+                    Ak nájdeš chybu alebo máš nápad na vylepšenie, daj mi prosím vedieť cez
                     <a
                         href="#"
                         data-feedback-link
-                        class="font-medium text-amber-600 underline decoration-amber-400/70 underline-offset-2 hover:text-amber-700 transition-colors">krátky formulár</a>, opravím ju čo najskôr.
+                        class="font-medium text-slate-700 dark:text-stone-200 underline decoration-slate-300 dark:decoration-stone-600 underline-offset-2 hover:text-blue-500 dark:hover:text-blue-400 transition-colors">krátky formulár</a>, opravím ju čo najskôr.
                 </p>
             </div>
 
@@ -80,7 +80,7 @@
                 <div class="mb-5 flex items-center justify-center gap-3 flex-wrap">
                     <div class="relative flex-1 min-w-48">
                         <svg
-                            class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none size-4"
+                            class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-stone-400 pointer-events-none size-4"
                             xmlns="http://www.w3.org/2000/svg"
                             fill="none"
                             viewBox="0 0 24 24"
@@ -93,13 +93,13 @@
                                 d="m21 21-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0Z" />
                         </svg>
                         <input
-                            class="w-full py-2.5 pr-3.5 pl-9 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-slate-400 dark:focus:border-slate-500"
+                            class="w-full py-2.5 pr-3.5 pl-9 border border-slate-200 dark:border-stone-700 rounded-lg bg-white dark:bg-[#1c1b19] text-sm text-slate-900 dark:text-stone-100 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-stone-500 focus:border-slate-400 dark:focus:border-stone-500"
                             type="search"
                             id="materialySearch"
                             placeholder="Hľadať materiál, tému…"
                             autocomplete="off" />
                     </div>
-                    <span class="text-sm text-slate-500 dark:text-slate-400 whitespace-nowrap" id="materialyCount"></span>
+                    <span class="text-sm text-slate-500 dark:text-stone-400 whitespace-nowrap" id="materialyCount"></span>
                 </div>
 
                 <!-- Filtre predmetov — vypĺňa sa z materialy-data.js -->
@@ -113,7 +113,7 @@
             <div id="materialyList"></div>
 
             <!-- Empty state -->
-            <p class="hidden text-center py-14 text-slate-500 dark:text-slate-400 text-sm" id="materialyEmpty">
+            <p class="hidden text-center py-14 text-slate-500 dark:text-stone-400 text-sm" id="materialyEmpty">
                 Žiadne materiály nevyhovujú tvojmu hľadaniu.
             </p>
         </main>
