@@ -2,6 +2,7 @@ import { ucebnicaIndex } from './fyziologia-index.js'
 import searchIndexUrl from './fyziologia-search.json?url'
 import { bindFeedbackLinks } from '../config.js'
 import { initSidebar } from '../components/sidebar.js'
+import { getLightbox } from '../components/lightbox.js'
 
 const LAST_CHAPTER_STORAGE_KEY = 'fyziologia-last-chapter'
 const DEFAULT_TITLE = 'Fyziológia - skriptá | Fabian Smolár'
@@ -357,6 +358,46 @@ export function initFyziologia() {
         `
     }
 
+    // --- Priprava obrázkov pre lightbox ---
+    function pripravObrazkyPreLightbox(kontajner, kapitola) {
+        kontajner.querySelectorAll('.text-obsah img').forEach((img) => {
+            img.classList.add('cursor-zoom-in')
+            const obalujuciOdkaz = img.closest('a')
+            const popis = (img.getAttribute('alt') || '').trim() || kapitola.cistyNazov
+
+            if (obalujuciOdkaz) {
+                obalujuciOdkaz.classList.add('cursor-zoom-in')
+                obalujuciOdkaz.setAttribute('aria-label', `Zväčšiť obrázok: ${popis}`)
+            } else {
+                img.setAttribute('tabindex', '0')
+                img.setAttribute('role', 'button')
+                img.setAttribute('aria-label', `Zväčšiť obrázok: ${popis}`)
+            }
+        })
+    }
+
+    function otvorLightboxPreObrazok(targetImg, triggerEl) {
+        const kapitola = kapitolyPodlaId.get(aktivnaKapitolaId)
+        const obrazky = [...obsahContainer.querySelectorAll('.text-obsah img')]
+        const startIndex = obrazky.indexOf(targetImg)
+        if (startIndex === -1) return
+
+        const nazovKapitoly = kapitola?.cistyNazov || ''
+        const polozky = obrazky.map((ob) => {
+            const altText = (ob.getAttribute('alt') || '').trim()
+            const title = altText || nazovKapitoly
+            const subtitle = altText && nazovKapitoly && altText !== nazovKapitoly ? nazovKapitoly : ''
+            return {
+                src: ob.getAttribute('src') || ob.currentSrc,
+                alt: title,
+                title,
+                subtitle,
+            }
+        })
+
+        getLightbox().open(polozky, startIndex, triggerEl)
+    }
+
     // --- Obsah kapitoly ---
     function renderObsah(kapitola, obsahHtml, { notFound = false } = {}) {
         const poslednaKapitola = kapitola.jeUvod ? nacitajPoslednuKapitolu() : null
@@ -403,6 +444,7 @@ export function initFyziologia() {
         `
 
         bindFeedbackLinks(obsahContainer)
+        pripravObrazkyPreLightbox(obsahContainer, kapitola)
 
         // --- Manuálne spustenie skriptov vložených cez innerHTML ---
         const skripty = obsahContainer.querySelectorAll('script')
@@ -586,6 +628,21 @@ export function initFyziologia() {
     })
 
     obsahContainer.addEventListener('click', (e) => {
+        const obalujuciLink = e.target.closest('.text-obsah a')
+        const kliknutyImg = e.target.closest('.text-obsah img')
+        const obrazok = kliknutyImg || obalujuciLink?.querySelector('img')
+        if (obrazok) {
+            if (
+                obalujuciLink &&
+                (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+            ) {
+                return
+            }
+            e.preventDefault()
+            otvorLightboxPreObrazok(obrazok, obalujuciLink || obrazok)
+            return
+        }
+
         const retryBtn = e.target.closest('[data-retry-kap-id]')
         if (retryBtn) {
             const kapId = retryBtn.getAttribute('data-retry-kap-id')
@@ -610,6 +667,14 @@ export function initFyziologia() {
 
         e.preventDefault()
         otvorKapitolu(kapId, { historyMode: 'push', scrollTop: true, scrollSidebar: true })
+    })
+
+    obsahContainer.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return
+        const img = e.target.closest('.text-obsah img[role="button"]')
+        if (!img) return
+        e.preventDefault()
+        otvorLightboxPreObrazok(img, img)
     })
 
     // --- Tichý prefetch pri nabehnutí myšou / focus ---

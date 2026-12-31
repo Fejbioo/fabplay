@@ -1,5 +1,6 @@
 import { stages } from './embryologia-data.js'
 import { initSidebar } from '../components/sidebar.js'
+import { getLightbox } from '../components/lightbox.js'
 
 const farby = {
     blue: {
@@ -210,173 +211,24 @@ export function initEmbryologia() {
         })
     }
 
-    // Lightbox galéria pre obrázky
-    const gallery = stages.filter((s) => Boolean(s.obrazok))
-    if (gallery.length === 0 || !kartyContainer) return
+    // Lightbox galéria pre obrázky (zdieľaný komponent so zoomom)
+    const galleryStages = stages.filter((s) => Boolean(s.obrazok))
+    if (galleryStages.length === 0 || !kartyContainer) return
 
-    const LB_OPEN_CLASS =
-        'fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/85 backdrop-blur-xs p-4 md:p-8'
+    const galleryItems = galleryStages.map((s) => ({
+        src: s.obrazok,
+        alt: s.obrazokAlt || s.nazov,
+        title: s.nazov,
+        subtitle: s.den,
+    }))
 
-    const lightbox = document.createElement('div')
-    lightbox.id = 'embryo-lightbox'
-    lightbox.className = 'hidden'
-    lightbox.setAttribute('role', 'dialog')
-    lightbox.setAttribute('aria-modal', 'true')
-    lightbox.setAttribute('aria-label', 'Náhľad obrázka')
-    lightbox.innerHTML = `
-      <div class="w-full max-w-5xl flex items-center justify-between gap-4 mb-3 text-white">
-        <div class="min-w-0">
-          <h3 id="lb-title" class="font-serif text-lg md:text-xl leading-tight truncate"></h3>
-          <p id="lb-meta" class="text-xs text-white/70 mt-0.5"></p>
-        </div>
-        <button
-          type="button"
-          id="lb-close"
-          aria-label="Zavrieť"
-          class="shrink-0 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-      <div class="relative w-full max-w-5xl flex items-center justify-center">
-        <button
-          type="button"
-          id="lb-prev"
-          aria-label="Predchádzajúci obrázok"
-          class="absolute left-2 md:left-3 z-10 p-2.5 rounded-full bg-black/50 hover:bg-black/75 text-white transition-colors cursor-pointer"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-        <img
-          id="lb-img"
-          src=""
-          alt=""
-          class="max-h-[74vh] sm:max-h-[82vh] max-w-full w-auto h-auto rounded-xl shadow-2xl object-contain select-none"
-        />
-        <button
-          type="button"
-          id="lb-next"
-          aria-label="Ďalší obrázok"
-          class="absolute right-2 md:right-3 z-10 p-2.5 rounded-full bg-black/50 hover:bg-black/75 text-white transition-colors cursor-pointer"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-      </div>
-    `
-    document.body.appendChild(lightbox)
-
-    const lbImg = document.getElementById('lb-img')
-    const lbTitle = document.getElementById('lb-title')
-    const lbMeta = document.getElementById('lb-meta')
-    const lbClose = document.getElementById('lb-close')
-    const lbPrev = document.getElementById('lb-prev')
-    const lbNext = document.getElementById('lb-next')
-
-    let currentIndex = 0
-    let isOpen = false
-    let lastFocusedTrigger = null
-    const focusableInLightbox = [lbClose, lbPrev, lbNext]
-
-    function showSlide(index) {
-        currentIndex = (index + gallery.length) % gallery.length
-        const item = gallery[currentIndex]
-        lbImg.src = item.obrazok
-        lbImg.alt = item.obrazokAlt || item.nazov
-        lbTitle.textContent = item.nazov
-        lbMeta.textContent = `${item.den} · ${currentIndex + 1} / ${gallery.length}`
-    }
-
-    function openLightbox(stageId, trigger = null) {
-        const idx = gallery.findIndex((s) => s.id === stageId)
-        if (idx === -1) return
-        lastFocusedTrigger = trigger || document.activeElement
-        showSlide(idx)
-        lightbox.className = LB_OPEN_CLASS
-        document.body.style.overflow = 'hidden'
-        isOpen = true
-        lbClose.focus()
-    }
-
-    function closeLightbox() {
-        lightbox.className = 'hidden'
-        document.body.style.overflow = ''
-        isOpen = false
-        if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
-            lastFocusedTrigger.focus()
-            lastFocusedTrigger = null
-        }
-    }
+    const lightbox = getLightbox()
 
     kartyContainer.addEventListener('click', (e) => {
         const trigger = e.target.closest('[data-lightbox-id]')
         if (!trigger) return
-        openLightbox(trigger.getAttribute('data-lightbox-id'), trigger)
+        const idx = galleryStages.findIndex((s) => s.id === trigger.getAttribute('data-lightbox-id'))
+        if (idx === -1) return
+        lightbox.open(galleryItems, idx, trigger)
     })
-
-    lbClose.addEventListener('click', closeLightbox)
-    lbPrev.addEventListener('click', (e) => {
-        e.stopPropagation()
-        showSlide(currentIndex - 1)
-    })
-    lbNext.addEventListener('click', (e) => {
-        e.stopPropagation()
-        showSlide(currentIndex + 1)
-    })
-
-    lightbox.addEventListener('click', (e) => {
-        if (e.target === lightbox || e.target === lbImg.parentElement) {
-            closeLightbox()
-        }
-    })
-
-    document.addEventListener('keydown', (e) => {
-        if (!isOpen) return
-        if (e.key === 'Escape') {
-            closeLightbox()
-        } else if (e.key === 'ArrowLeft') {
-            showSlide(currentIndex - 1)
-        } else if (e.key === 'ArrowRight') {
-            showSlide(currentIndex + 1)
-        } else if (e.key === 'Tab') {
-            const idx = focusableInLightbox.indexOf(document.activeElement)
-            e.preventDefault()
-            if (e.shiftKey) {
-                const prevIdx = idx <= 0 ? focusableInLightbox.length - 1 : idx - 1
-                focusableInLightbox[prevIdx].focus()
-            } else {
-                const nextIdx = idx === -1 || idx >= focusableInLightbox.length - 1 ? 0 : idx + 1
-                focusableInLightbox[nextIdx].focus()
-            }
-        }
-    })
-
-    let touchStartX = 0
-    let touchStartY = 0
-    lightbox.addEventListener(
-        'touchstart',
-        (e) => {
-            if (!isOpen || e.touches.length !== 1) return
-            touchStartX = e.touches[0].clientX
-            touchStartY = e.touches[0].clientY
-        },
-        { passive: true }
-    )
-    lightbox.addEventListener(
-        'touchend',
-        (e) => {
-            if (!isOpen || e.changedTouches.length !== 1) return
-            const dx = e.changedTouches[0].clientX - touchStartX
-            const dy = e.changedTouches[0].clientY - touchStartY
-            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
-                showSlide(dx < 0 ? currentIndex + 1 : currentIndex - 1)
-            }
-        },
-        { passive: true }
-    )
 }
