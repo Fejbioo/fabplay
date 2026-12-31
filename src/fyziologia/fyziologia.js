@@ -1,8 +1,18 @@
-import { ucebnica } from './fyziologia-data.js'
+import { ucebnicaIndex } from './fyziologia-index.js'
+import searchIndexUrl from './fyziologia-search.json?url'
 import { bindFeedbackLinks } from '../config.js'
 
 const LAST_CHAPTER_STORAGE_KEY = 'fyziologia-last-chapter'
 const DEFAULT_TITLE = 'Fyziológia - skriptá | Fabian Smolár'
+const LOADING_DELAY_MS = 150
+
+const kapitolyLoaders = import.meta.glob('./kapitoly/*.html', {
+    query: '?raw',
+    import: 'default',
+})
+
+const obsahCache = new Map()
+const prebiehajuceNacitania = new Map()
 
 function escHtml(str = '') {
     return String(str)
@@ -19,38 +29,68 @@ function normalizujText(text = '') {
         .replace(/[\u0300-\u036f]/g, '')
 }
 
-function odstranHtml(text = '') {
-    return String(text ?? '').replace(/<[^>]*>/g, ' ')
-}
-
 const vsetkyKapitoly = []
-ucebnica.forEach((kategoria, katIndex) => {
-    const partNum =
-        katIndex === 0
-            ? null
-            : (kategoria.kategoria.match(/(\d+)/)?.[1] ?? String(katIndex))
-
-    kategoria.kapitoly.forEach((kapitola, idx) => {
-        const code =
-            katIndex === 0
-                ? idx === 0
-                    ? 'uvod'
-                    : `uvod-${idx + 1}`
-                : `${partNum}-${idx + 1}`
-
+ucebnicaIndex.forEach((kategoria) => {
+    kategoria.kapitoly.forEach((kapitola) => {
         vsetkyKapitoly.push({
             ...kapitola,
-            code,
-            jeUvod: code === 'uvod',
+            jeUvod: kapitola.code === 'uvod',
             index: vsetkyKapitoly.length,
             kategoria: kategoria.kategoria,
-            hladatelnyText: normalizujText(`${kapitola.nazov} ${odstranHtml(kapitola.obsah)}`),
+            normalizovanyNazov: normalizujText(kapitola.nazov),
         })
     })
 })
 
 const kapitolyPodlaId = new Map(vsetkyKapitoly.map((kapitola) => [kapitola.id, kapitola]))
 const kapitolyPodlaKodu = new Map(vsetkyKapitoly.map((kapitola) => [kapitola.code, kapitola]))
+
+function nacitajObsahKapitoly(kapitola) {
+    if (obsahCache.has(kapitola.code)) {
+        return Promise.resolve(obsahCache.get(kapitola.code))
+    }
+
+    if (prebiehajuceNacitania.has(kapitola.code)) {
+        return prebiehajuceNacitania.get(kapitola.code)
+    }
+
+    const loader = kapitolyLoaders[`./kapitoly/${kapitola.code}.html`]
+    if (!loader) {
+        return Promise.reject(new Error(`Chýba súbor kapitoly: ${kapitola.code}.html`))
+    }
+
+    const promise = loader()
+        .then((html) => {
+            obsahCache.set(kapitola.code, html)
+            return html
+        })
+        .finally(() => {
+            prebiehajuceNacitania.delete(kapitola.code)
+        })
+
+    prebiehajuceNacitania.set(kapitola.code, promise)
+    return promise
+}
+
+function prednacitajKapitolu(kapitola) {
+    if (!kapitola || obsahCache.has(kapitola.code) || prebiehajuceNacitania.has(kapitola.code)) {
+        return
+    }
+    nacitajObsahKapitoly(kapitola).catch(() => {})
+}
+
+function naplanujPrednacitanieDalsej(kapitola) {
+    if (!kapitola) return
+    const dalsiaKapitola = vsetkyKapitoly[kapitola.index + 1]
+    if (!dalsiaKapitola) return
+
+    const spusti = () => prednacitajKapitolu(dalsiaKapitola)
+    if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(spusti, { timeout: 1500 })
+    } else {
+        window.setTimeout(spusti, 150)
+    }
+}
 
 function najdiKapitoluPodlaParametra(param) {
     const kluc = String(param ?? '').trim()
@@ -88,13 +128,20 @@ function nacitajPoslednuKapitolu() {
     }
 }
 
-function renderSidebar(normalizovanyDotaz = '') {
-    const obsahSidebaru = ucebnica
+function renderSidebar(normalizovanyDotaz = '', fulltextIndex = null) {
+    const obsahSidebaru = ucebnicaIndex
         .map((kategoria) => {
             const filtrovaneKapitoly = kategoria.kapitoly.filter((kap) => {
                 const indexKap = kapitolyPodlaId.get(kap.id)
                 if (!indexKap) return false
-                return !normalizovanyDotaz || indexKap.hladatelnyText.includes(normalizovanyDotaz)
+                if (!normalizovanyDotaz) return true
+
+                const zdrojTextu =
+                    fulltextIndex && Object.prototype.hasOwnProperty.call(fulltextIndex, kap.id)
+                        ? fulltextIndex[kap.id]
+                        : indexKap.normalizovanyNazov
+
+                return zdrojTextu.includes(normalizovanyDotaz)
             })
 
             if (filtrovaneKapitoly.length === 0) return ''
@@ -155,7 +202,11 @@ export function initFyziologia() {
     }
 
     let aktivnaKapitolaId = null
+    let aktivneRequestId = 0
     let normalizovanyDotaz = ''
+    let fulltextIndex = null
+    let fulltextPromise = null
+    let fulltextStav = 'idle'
 
     // --- Vyhľadávacie pole ---
     const searchWrapper = document.createElement('div')
@@ -168,9 +219,55 @@ export function initFyziologia() {
             placeholder="Vyhľadať slovo..."
             class="w-full rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-200 focus:border-emerald-400"
         />
+        <p id="kapitola-search-status" class="mt-1.5 px-1 text-[11px] text-slate-400 hidden" aria-live="polite"></p>
     `
     sidebar.insertBefore(searchWrapper, sidebarContainer)
     const searchInput = document.getElementById('kapitola-search')
+    const searchStatus = document.getElementById('kapitola-search-status')
+
+    function aktualizujStavVyhladavania() {
+        if (!searchStatus) return
+        if (fulltextStav === 'loading' && normalizovanyDotaz) {
+            searchStatus.textContent = 'Načítavam fulltextové vyhľadávanie…'
+            searchStatus.classList.remove('hidden')
+        } else if (fulltextStav === 'error' && normalizovanyDotaz) {
+            searchStatus.textContent = 'Fulltext nedostupný – hľadám len v názvoch.'
+            searchStatus.classList.remove('hidden')
+        } else {
+            searchStatus.textContent = ''
+            searchStatus.classList.add('hidden')
+        }
+    }
+
+    function nacitajFulltextIndex() {
+        if (fulltextIndex || fulltextPromise) return fulltextPromise
+
+        fulltextStav = 'loading'
+        aktualizujStavVyhladavania()
+
+        fulltextPromise = fetch(searchIndexUrl)
+            .then((res) => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`)
+                return res.json()
+            })
+            .then((data) => {
+                fulltextIndex = data
+                fulltextStav = 'ready'
+                aktualizujStavVyhladavania()
+                if (normalizovanyDotaz) {
+                    vykresliSidebar()
+                }
+                return data
+            })
+            .catch(() => {
+                fulltextPromise = null
+                fulltextStav = 'error'
+                aktualizujStavVyhladavania()
+                return null
+            })
+
+        return fulltextPromise
+    }
 
     // --- Scroll aktívnej položky v sidebare ---
     function scrollSidebarNaAktivnu(btn) {
@@ -187,52 +284,25 @@ export function initFyziologia() {
         }
     }
 
-    // --- Obsah kapitoly ---
-    function renderObsah(kapId, { notFound = false } = {}) {
-        const kapitola = kapitolyPodlaId.get(kapId)
-        if (!kapitola) return
+    // --- Pomocné šablóny pre obsah ---
+    function vytvorNotFoundBanner(notFound) {
+        if (!notFound) return ''
+        return `
+            <div role="status" class="mb-6 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800">
+                <span>Požadovaná kapitola sa nenašla. Zobrazujeme úvodné informácie.</span>
+            </div>
+        `
+    }
 
-        const notFoundBanner = notFound
-            ? `
-                <div role="status" class="mb-6 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800">
-                    <span>Požadovaná kapitola sa nenašla. Zobrazujeme úvodné informácie.</span>
-                </div>
-            `
-            : ''
+    function vytvorHlavicku(kapitola) {
+        return `
+            <div class="mb-8 pb-6 border-b border-slate-200">
+                <h1 class="font-serif text-2xl sm:text-4xl md:text-5xl leading-tight text-slate-900 break-words">${escHtml(kapitola.nazov)}</h1>
+            </div>
+        `
+    }
 
-        const poslednaKapitola = kapitola.jeUvod ? nacitajPoslednuKapitolu() : null
-        const continueBanner = poslednaKapitola
-            ? `
-                <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3.5">
-                    <div class="min-w-0">
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-0.5">
-                            Pokračovať tam, kde si skončil
-                        </p>
-                        <p class="text-sm font-medium text-slate-800 line-clamp-2">
-                            ${escHtml(poslednaKapitola.nazov)}
-                        </p>
-                    </div>
-                    <a
-                        href="${escHtml(vytvorUrlPreKapitolu(poslednaKapitola))}"
-                        data-kap-id="${escHtml(poslednaKapitola.id)}"
-                        class="kapitola-nav-link shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors"
-                    >
-                        Pokračovať →
-                    </a>
-                </div>
-            `
-            : ''
-
-        const jeNeoverena = normalizujText(kapitola.nazov).includes('neovereny obsah')
-        const neoverenaBanner = jeNeoverena
-            ? `
-                <div class="mb-6 inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-800">
-                    <span class="size-2 rounded-full bg-amber-500 shrink-0"></span>
-                    <span>Neoverený obsah – táto kapitola zatiaľ neprešla odbornou revíziou.</span>
-                </div>
-            `
-            : ''
-
+    function vytvorSpodnuNavigaciu(kapitola) {
         const prevKap = kapitola.index > 0 ? vsetkyKapitoly[kapitola.index - 1] : null
         const nextKap =
             kapitola.index < vsetkyKapitoly.length - 1 ? vsetkyKapitoly[kapitola.index + 1] : null
@@ -261,31 +331,61 @@ export function initFyziologia() {
             `
             : ''
 
-        const bottomNav = `
+        return `
             <nav aria-label="Navigácia medzi kapitolami" class="mt-12 pt-6 border-t border-slate-200 flex items-center justify-between gap-4">
                 ${prevBtn}
                 ${nextBtn}
             </nav>
         `
+    }
+
+    // --- Obsah kapitoly ---
+    function renderObsah(kapitola, obsahHtml, { notFound = false } = {}) {
+        const poslednaKapitola = kapitola.jeUvod ? nacitajPoslednuKapitolu() : null
+        const continueBanner = poslednaKapitola
+            ? `
+                <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3.5">
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-0.5">
+                            Pokračovať tam, kde si skončil
+                        </p>
+                        <p class="text-sm font-medium text-slate-800 line-clamp-2">
+                            ${escHtml(poslednaKapitola.nazov)}
+                        </p>
+                    </div>
+                    <a
+                        href="${escHtml(vytvorUrlPreKapitolu(poslednaKapitola))}"
+                        data-kap-id="${escHtml(poslednaKapitola.id)}"
+                        class="kapitola-nav-link shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors"
+                    >
+                        Pokračovať →
+                    </a>
+                </div>
+            `
+            : ''
+
+        const jeNeoverena = kapitola.normalizovanyNazov.includes('neovereny obsah')
+        const neoverenaBanner = jeNeoverena
+            ? `
+                <div class="mb-6 inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-800">
+                    <span class="size-2 rounded-full bg-amber-500 shrink-0"></span>
+                    <span>Neoverený obsah – táto kapitola zatiaľ neprešla odbornou revíziou.</span>
+                </div>
+            `
+            : ''
 
         obsahContainer.innerHTML = `
-            ${notFoundBanner}
-            <div class="mb-8 pb-6 border-b border-slate-200">
-                <h1 class="font-serif text-2xl sm:text-4xl md:text-5xl leading-tight text-slate-900 wrap-break-word">${escHtml(kapitola.nazov)}</h1>
-            </div>
+            ${vytvorNotFoundBanner(notFound)}
+            ${vytvorHlavicku(kapitola)}
             ${continueBanner}
             ${neoverenaBanner}
             <div class="text-obsah text-slate-700 leading-relaxed space-y-4">
-                ${kapitola.obsah}
+                ${obsahHtml}
             </div>
-            ${bottomNav}
+            ${vytvorSpodnuNavigaciu(kapitola)}
         `
 
         bindFeedbackLinks(obsahContainer)
-
-        document.title = kapitola.jeUvod
-            ? DEFAULT_TITLE
-            : `${kapitola.nazov} | Fyziológia | Fabian Smolár`
 
         // --- Manuálne spustenie skriptov vložených cez innerHTML ---
         const skripty = obsahContainer.querySelectorAll('script')
@@ -300,6 +400,43 @@ export function initFyziologia() {
 
             starySkript.parentNode.replaceChild(novySkript, starySkript)
         })
+    }
+
+    function renderNacitavanie(kapitola, { notFound = false } = {}) {
+        obsahContainer.innerHTML = `
+            ${vytvorNotFoundBanner(notFound)}
+            ${vytvorHlavicku(kapitola)}
+            <div role="status" aria-live="polite" class="space-y-4 py-2 animate-pulse">
+                <p class="text-sm text-slate-400">Načítavam kapitolu…</p>
+                <div class="h-4 bg-slate-100 rounded w-11/12"></div>
+                <div class="h-4 bg-slate-100 rounded w-full"></div>
+                <div class="h-4 bg-slate-100 rounded w-4/5"></div>
+                <div class="h-4 bg-slate-100 rounded w-5/6 mt-6"></div>
+                <div class="h-4 bg-slate-100 rounded w-2/3"></div>
+            </div>
+            ${vytvorSpodnuNavigaciu(kapitola)}
+        `
+    }
+
+    function renderChybaNacitania(kapitola, { notFound = false } = {}) {
+        obsahContainer.innerHTML = `
+            ${vytvorNotFoundBanner(notFound)}
+            ${vytvorHlavicku(kapitola)}
+            <div role="alert" class="rounded-xl border border-amber-200 bg-amber-50 px-5 py-6 text-center space-y-4">
+                <p class="text-sm text-amber-900">
+                    Nepodarilo sa načítať obsah kapitoly. Skontroluj pripojenie na internet a skús to znova.
+                </p>
+                <button
+                    type="button"
+                    data-retry-kap-id="${escHtml(kapitola.id)}"
+                    data-retry-not-found="${notFound ? 'true' : 'false'}"
+                    class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors cursor-pointer"
+                >
+                    Skúsiť znova
+                </button>
+            </div>
+            ${vytvorSpodnuNavigaciu(kapitola)}
+        `
     }
 
     // --- Aktívne tlačidlo ---
@@ -327,18 +464,19 @@ export function initFyziologia() {
 
     // --- Sidebar ---
     function vykresliSidebar() {
-        sidebarContainer.innerHTML = renderSidebar(normalizovanyDotaz)
+        sidebarContainer.innerHTML = renderSidebar(normalizovanyDotaz, fulltextIndex)
         nastavAktivneTlacidlo({ scrollIntoView: false })
     }
 
     // --- Otvorenie kapitoly + história ---
-    function otvorKapitolu(
+    async function otvorKapitolu(
         kapId,
         { historyMode = 'push', scrollTop = true, scrollSidebar = true, notFound = false } = {}
     ) {
         const kapitola = kapitolyPodlaId.get(kapId)
         if (!kapitola) return
 
+        const requestId = ++aktivneRequestId
         aktivnaKapitolaId = kapitola.id
         ulozPoslednuKapitolu(kapitola)
 
@@ -350,11 +488,40 @@ export function initFyziologia() {
             window.history.replaceState({ kapId: kapitola.id }, '', targetUrl)
         }
 
-        renderObsah(kapitola.id, { notFound })
+        document.title = kapitola.jeUvod
+            ? DEFAULT_TITLE
+            : `${kapitola.nazov} | Fyziológia | Fabian Smolár`
+
         nastavAktivneTlacidlo({ scrollIntoView: scrollSidebar })
 
         if (scrollTop) {
             window.scrollTo(0, 0)
+        }
+
+        if (obsahCache.has(kapitola.code)) {
+            renderObsah(kapitola, obsahCache.get(kapitola.code), { notFound })
+            naplanujPrednacitanieDalsej(kapitola)
+            return
+        }
+
+        const loadingTimer = window.setTimeout(() => {
+            if (requestId === aktivneRequestId) {
+                renderNacitavanie(kapitola, { notFound })
+            }
+        }, LOADING_DELAY_MS)
+
+        try {
+            const obsahHtml = await nacitajObsahKapitoly(kapitola)
+            window.clearTimeout(loadingTimer)
+            if (requestId !== aktivneRequestId) return
+
+            renderObsah(kapitola, obsahHtml, { notFound })
+            naplanujPrednacitanieDalsej(kapitola)
+        } catch {
+            window.clearTimeout(loadingTimer)
+            if (requestId !== aktivneRequestId) return
+
+            renderChybaNacitania(kapitola, { notFound })
         }
     }
 
@@ -402,6 +569,21 @@ export function initFyziologia() {
     })
 
     obsahContainer.addEventListener('click', (e) => {
+        const retryBtn = e.target.closest('[data-retry-kap-id]')
+        if (retryBtn) {
+            const kapId = retryBtn.getAttribute('data-retry-kap-id')
+            const notFound = retryBtn.getAttribute('data-retry-not-found') === 'true'
+            if (kapId) {
+                otvorKapitolu(kapId, {
+                    historyMode: 'none',
+                    scrollTop: false,
+                    scrollSidebar: false,
+                    notFound,
+                })
+            }
+            return
+        }
+
         const link = e.target.closest('.kapitola-nav-link')
         if (!link) return
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
@@ -412,6 +594,26 @@ export function initFyziologia() {
         e.preventDefault()
         otvorKapitolu(kapId, { historyMode: 'push', scrollTop: true, scrollSidebar: true })
     })
+
+    // --- Tichý prefetch pri nabehnutí myšou / focus ---
+    function obsluzPrefetchSidebaru(e) {
+        const btn = e.target.closest('.kapitola-btn')
+        if (!btn) return
+        const kap = kapitolyPodlaId.get(btn.getAttribute('data-id'))
+        prednacitajKapitolu(kap)
+    }
+
+    function obsluzPrefetchObsahu(e) {
+        const link = e.target.closest('.kapitola-nav-link')
+        if (!link) return
+        const kap = kapitolyPodlaId.get(link.dataset.kapId)
+        prednacitajKapitolu(kap)
+    }
+
+    sidebarContainer.addEventListener('mouseover', obsluzPrefetchSidebaru)
+    sidebarContainer.addEventListener('focusin', obsluzPrefetchSidebaru)
+    obsahContainer.addEventListener('mouseover', obsluzPrefetchObsahu)
+    obsahContainer.addEventListener('focusin', obsluzPrefetchObsahu)
 
     // --- Hamburger (mobil) ---
     function closeSidebar() {
@@ -474,8 +676,14 @@ export function initFyziologia() {
         nastavDesktopToggleText()
     })
 
+    searchInput?.addEventListener('focus', () => {
+        nacitajFulltextIndex()
+    })
+
     searchInput?.addEventListener('input', (e) => {
         normalizovanyDotaz = normalizujText(e.target.value.trim())
+        nacitajFulltextIndex()
+        aktualizujStavVyhladavania()
         vykresliSidebar()
     })
 
