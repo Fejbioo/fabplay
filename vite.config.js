@@ -12,6 +12,7 @@ export default defineConfig({
                 embryologia: resolve(__dirname, 'pages/embryologia/index.html'),
                 fyziologia: resolve(__dirname, 'pages/fyziologia/index.html'),
                 materialy: resolve(__dirname, 'pages/materialy/index.html'),
+                notFound: resolve(__dirname, '404.html'),
             },
         },
     },
