@@ -228,7 +228,7 @@ export const stages = [
         farba: 'orange',
         nazov: 'Vaskulogenéza a angiogenéza',
         podnazov: 'Tvorba ciev',
-        popis: 'Prvé krvné ostrovčeky, potrebné pre <em class="text-orange-700 not-italic font-medium">vaskulogenézu</em>, sa tvoria v stene žĺtkového vačku a neskôr aj v laterálnej ploténke mesodermu. Ostrovčeky sa tvoria z mesodermových buniek, ktoré sa premieňajú na <em class="text-orange-700 not-italic font-medium">hemangioblasty</em> – prekurzory buniek endotelu a krvných elementov. Prvé krvné elementy sa tvoria z hemangioblastov v žĺtkovom vačku, potom sa miesto erytropoézy premiestňuje do mesodermu pri aorte. Hemangioblasty sa potom presúvajú do jater (2.-7. mesiac) a nakoniec do kostnej drene (od 7. mesiaca), čo je definitívne erytropoetické miesto.',
+        popis: 'Prvé krvné ostrovčeky, potrebné pre <em class="text-orange-700 not-italic font-medium">vaskulogenézu</em>, sa tvoria v stene žĺtkového vačku a neskôr aj v laterálnej ploténke mesodermu. Ostrovčeky sa tvoria z mesodermových buniek, ktoré sa premieňajú na <em class="text-orange-700 not-italic font-medium">hemangioblasty</em>, prekurzory buniek endotelu a krvných elementov. Prvé krvné elementy sa tvoria z hemangioblastov v žĺtkovom vačku, potom sa miesto erytropoézy premiestňuje do mesodermu pri aorte. Hemangioblasty sa potom presúvajú do jater (2.-7. mesiac) a nakoniec do kostnej drene (od 7. mesiaca), čo je definitívne erytropoetické miesto.',
         obrazok: '/img/embryologia/13_vaskulogeneza_a_angiogeneza.webp',
         obrazokAlt: 'Vaskulogenéza a angiogenéza – ilustrácia',
         obrazokPopis: '',

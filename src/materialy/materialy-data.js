@@ -25,6 +25,12 @@ export const PREDMETY = [
         active: 'border-emerald-500 bg-emerald-500 text-white',
         dot: 'size-1.5 rounded-full bg-emerald-400 shrink-0',
     },
+    {
+        id: 'mikrobiologia',
+        nazov: 'Mikrobiológia',
+        active: 'border-rose-500 bg-rose-500 text-white',
+        dot: 'size-1.5 rounded-full bg-rose-400 shrink-0',
+    },
 ]
 
 // ── Sekcie a položky ─────────────────────────────────────────
@@ -270,7 +276,6 @@ export const SEKCIE = [
         predmet: 'fyziologia',
         kratkyNazov: 'Fyziológia',
         nazov: 'Fyziológia',
-        comingSoon: true,
         polozky: [
             {
                 nazov: 'Skriptá z Fyziológie, časť 1',
@@ -278,7 +283,7 @@ export const SEKCIE = [
                 velkost: '2.3 MB',
                 subor: '/files/fyziologia/skripta-fyziologia-cast-1.pdf',
                 download: 'Skriptá z Fyziológie, časť 1.pdf',
-                popis: 'Prehľadné skriptá (časť 1) vytvorené podľa skúškových otázok na LF UPOL. Materiály sú generované pomocou AI a následne upravené a kontrolované autormi. Cieľ: menej chaosu, viac pochopenia. — Fabian Smolár & Dominik Ševček',
+                popis: 'Prehľadné skriptá (časť 1) vytvorené podľa skúškových otázok na LF UPOL. Materiály sú generované pomocou AI a následne upravené a kontrolované autormi. Cieľ: menej chaosu, viac pochopenia. Autori: Fabian Smolár & Dominik Ševček.',
             },
             {
                 nazov: 'Skriptá z Fyziológie, časť 2',
@@ -286,7 +291,32 @@ export const SEKCIE = [
                 velkost: '1.6 MB',
                 subor: '/files/fyziologia/skripta-fyziologia-cast-2.pdf',
                 download: 'Skriptá z Fyziológie, časť 2.pdf',
-                popis: 'Prehľadné skriptá (časť 2) vytvorené podľa skúškových otázok na LF UPOL. Materiály sú generované pomocou AI a následne upravené a kontrolované autormi. Cieľ: menej chaosu, viac pochopenia. — Fabian Smolár & Dominik Ševček',
+                popis: 'Prehľadné skriptá (časť 2) vytvorené podľa skúškových otázok na LF UPOL. Materiály sú generované pomocou AI a následne upravené a kontrolované autormi. Cieľ: menej chaosu, viac pochopenia. Autori: Fabian Smolár & Dominik Ševček.',
+            },
+        ],
+    },
+    {
+        id: 'mikrobiologia',
+        predmet: 'mikrobiologia',
+        kratkyNazov: 'Mikrobiológia',
+        nazov: 'Mikrobiológia',
+        comingSoon: true,
+        polozky: [
+            {
+                nazov: 'Skriptá – Obecná mikrobiológia',
+                typ: 'PDF',
+                velkost: '3.8 MB',
+                subor: '/files/mikrobiologia/skripta-obecna-mikrobiologia.pdf',
+                download: 'Skriptá – Obecná mikrobiológia.pdf',
+                popis: 'Kompletný prehľad obecnej mikrobiológie na LF UPOL (otázky 1–45, 77 strán, 24 schém, v češtine). Vychádza z pôvodných študentských skrípt, z ktorých sa všetci učia na skúšku, len som ich cez AI aktualizoval a skrátil. Učil som sa primárne z nich (okrem antibiotík) a skúšku som dal, ale stále tam môžu byť chyby.',
+            },
+            {
+                nazov: 'Skriptá – Vírusy, parazity a huby',
+                typ: 'PDF',
+                velkost: '2.4 MB',
+                subor: '/files/mikrobiologia/skripta-virusy-parazity-a-huby.pdf',
+                download: 'Skriptá – Vírusy, parazity a huby.pdf',
+                popis: 'Špeciálna virológia, parazitológia a mykológia na LF UPOL (časť C, otázky C1–C30, 54 strán, 14 schém, v češtine). Vychádza z pôvodných študentských skrípt, z ktorých sa všetci učia na skúšku, len som ich cez AI aktualizoval a skrátil. Z týchto skrípt som najmä opakoval pred skúškou a skúšku som dal, ale stále tam môžu byť chyby.',
             },
         ],
     },

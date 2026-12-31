@@ -171,7 +171,7 @@ function renderSidebar(normalizovanyDotaz = '', fulltextIndex = null) {
                             const indexKap = kapitolyPodlaId.get(kap.id)
                             const nazov = indexKap?.cistyNazov ?? kap.nazov
                             const neoverenaAttr = indexKap?.jeNeoverena
-                                ? ' title="Neoverený obsah – zatiaľ bez revízie"'
+                                ? ' title="Neoverený obsah (zatiaľ bez revízie)"'
                                 : ''
                             const neoverenaBodka = indexKap?.jeNeoverena
                                 ? '<span class="mt-1.5 size-2 rounded-full bg-amber-400 shrink-0" aria-label="Neoverený obsah"></span>'
@@ -250,7 +250,7 @@ export function initFyziologia() {
             searchStatus.textContent = 'Načítavam fulltextové vyhľadávanie…'
             searchStatus.classList.remove('hidden')
         } else if (fulltextStav === 'error' && normalizovanyDotaz) {
-            searchStatus.textContent = 'Fulltext nedostupný – hľadám len v názvoch.'
+            searchStatus.textContent = 'Fulltext nedostupný, hľadám len v názvoch.'
             searchStatus.classList.remove('hidden')
         } else {
             searchStatus.textContent = ''
@@ -427,7 +427,7 @@ export function initFyziologia() {
             ? `
                 <div class="mb-6 inline-flex items-center gap-2 rounded-lg border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2 text-xs font-medium text-amber-800 dark:text-amber-200">
                     <span class="size-2 rounded-full bg-amber-500 shrink-0"></span>
-                    <span>Neoverený obsah – táto kapitola zatiaľ neprešla odbornou revíziou.</span>
+                    <span>Neoverený obsah: táto kapitola zatiaľ neprešla odbornou revíziou.</span>
                 </div>
             `
             : ''
