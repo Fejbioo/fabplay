@@ -1,9 +1,9 @@
-import { FEEDBACK_FORM_URL } from '../config.js'
+import { FEEDBACK_FORM_URL, matchesSection } from '../config.js'
 
 const NAV_LINKS = [
-    { href: '/pages/fyziologia/', match: '/fyziologia/', label: 'Fyziológia' },
-    { href: '/pages/materialy/', match: '/materialy/', label: 'Materiály' },
-    { href: '/pages/embryologia/', match: '/embryologia/', label: 'Embryológia' },
+    { href: '/pages/fyziologia/', slug: 'fyziologia', label: 'Fyziológia' },
+    { href: '/pages/materialy/', slug: 'materialy', label: 'Materiály' },
+    { href: '/pages/embryologia/', slug: 'embryologia', label: 'Embryológia' },
 ]
 
 export function injectNavbar() {
@@ -13,7 +13,7 @@ export function injectNavbar() {
     const path = window.location.pathname
 
     const desktopItems = NAV_LINKS.map((link) => {
-        const isActive = path.includes(link.match)
+        const isActive = matchesSection(path, link.slug)
         const stateClass = isActive
             ? 'text-slate-900 font-semibold'
             : 'text-slate-400 font-medium hover:text-slate-900'
@@ -29,7 +29,7 @@ export function injectNavbar() {
     }).join('')
 
     const mobileItems = NAV_LINKS.map((link) => {
-        const isActive = path.includes(link.match)
+        const isActive = matchesSection(path, link.slug)
         const stateClass = isActive ? 'text-blue-500' : 'text-slate-600 hover:text-blue-500'
         const ariaCurrent = isActive ? ' aria-current="page"' : ''
 
@@ -66,11 +66,17 @@ export function injectNavbar() {
           </li>
         </ul>
 
-        <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-600 hover:text-slate-900 transition-colors" aria-label="Menu">
-          <svg id="icon-menu-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="md:hidden p-2 text-slate-600 hover:text-slate-900 transition-colors"
+          aria-label="Otvoriť menu"
+          aria-controls="mobile-dropdown"
+          aria-expanded="false">
+          <svg id="icon-menu-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
-          <svg id="icon-menu-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg id="icon-menu-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
@@ -101,11 +107,25 @@ export function injectNavbar() {
     const iconOpen = document.getElementById('icon-menu-open')
     const iconClose = document.getElementById('icon-menu-close')
 
-    if (btn && dropdown) {
-        btn.addEventListener('click', () => {
-            dropdown.classList.toggle('hidden')
-            iconOpen.classList.toggle('hidden')
-            iconClose.classList.toggle('hidden')
-        })
+    if (!btn || !dropdown) return
+
+    function setMobileMenuOpen(isOpen) {
+        dropdown.classList.toggle('hidden', !isOpen)
+        iconOpen?.classList.toggle('hidden', isOpen)
+        iconClose?.classList.toggle('hidden', !isOpen)
+        btn.setAttribute('aria-expanded', String(isOpen))
+        btn.setAttribute('aria-label', isOpen ? 'Zavrieť menu' : 'Otvoriť menu')
     }
+
+    btn.addEventListener('click', () => {
+        const willOpen = dropdown.classList.contains('hidden')
+        setMobileMenuOpen(willOpen)
+    })
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !dropdown.classList.contains('hidden')) {
+            setMobileMenuOpen(false)
+            btn.focus()
+        }
+    })
 }

@@ -1,6 +1,7 @@
 import { ucebnicaIndex } from './fyziologia-index.js'
 import searchIndexUrl from './fyziologia-search.json?url'
 import { bindFeedbackLinks } from '../config.js'
+import { initSidebar } from '../components/sidebar.js'
 
 const LAST_CHAPTER_STORAGE_KEY = 'fyziologia-last-chapter'
 const DEFAULT_TITLE = 'Fyziológia - skriptá | Fabian Smolár'
@@ -29,15 +30,27 @@ function normalizujText(text = '') {
         .replace(/[\u0300-\u036f]/g, '')
 }
 
+function ocistiNazovKapitoly(nazov = '') {
+    return String(nazov)
+        .replace(/\s*[-–—]\s*Neoveren[ýy]\s+obsah.*$/i, '')
+        .trim()
+}
+
 const vsetkyKapitoly = []
 ucebnicaIndex.forEach((kategoria) => {
     kategoria.kapitoly.forEach((kapitola) => {
+        const normalizovanyNazov = normalizujText(kapitola.nazov)
+        const jeNeoverena = normalizovanyNazov.includes('neovereny obsah')
+        const cistyNazov = jeNeoverena ? ocistiNazovKapitoly(kapitola.nazov) : kapitola.nazov
+
         vsetkyKapitoly.push({
             ...kapitola,
             jeUvod: kapitola.code === 'uvod',
             index: vsetkyKapitoly.length,
             kategoria: kategoria.kategoria,
-            normalizovanyNazov: normalizujText(kapitola.nazov),
+            normalizovanyNazov,
+            jeNeoverena,
+            cistyNazov,
         })
     })
 })
@@ -153,19 +166,29 @@ function renderSidebar(normalizovanyDotaz = '', fulltextIndex = null) {
                 </h3>
                 <ul class="flex flex-col gap-0.5">
                     ${filtrovaneKapitoly
-                        .map(
-                            (kap) => `
+                        .map((kap) => {
+                            const indexKap = kapitolyPodlaId.get(kap.id)
+                            const nazov = indexKap?.cistyNazov ?? kap.nazov
+                            const neoverenaAttr = indexKap?.jeNeoverena
+                                ? ' title="Neoverený obsah – zatiaľ bez revízie"'
+                                : ''
+                            const neoverenaBodka = indexKap?.jeNeoverena
+                                ? '<span class="mt-1.5 size-2 rounded-full bg-amber-400 shrink-0" aria-label="Neoverený obsah"></span>'
+                                : ''
+
+                            return `
                         <li>
                             <button
                                 type="button"
-                                data-id="${escHtml(kap.id)}"
-                                class="kapitola-btn w-full text-left px-3 py-2 text-[14px] text-slate-600 rounded-md hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
+                                data-id="${escHtml(kap.id)}"${neoverenaAttr}
+                                class="kapitola-btn w-full text-left px-3 py-2 text-[14px] text-slate-600 rounded-md hover:bg-emerald-50 hover:text-emerald-700 transition-colors flex items-start justify-between gap-2"
                             >
-                                ${escHtml(kap.nazov)}
+                                <span class="min-w-0">${escHtml(nazov)}</span>
+                                ${neoverenaBodka}
                             </button>
                         </li>
                     `
-                        )
+                        })
                         .join('')}
                 </ul>
             </div>
@@ -186,13 +209,8 @@ export function initFyziologia() {
     const sidebarContainer = document.getElementById('sidebar-nav')
     const obsahContainer = document.getElementById('obsah-kapitoly')
     const sidebar = document.getElementById('sidebar')
-    const toggle = document.getElementById('sidebar-toggle')
-    const desktopToggle = document.getElementById('sidebar-desktop-toggle')
-    const overlay = document.getElementById('sidebar-overlay')
-    const iconOpen = document.getElementById('icon-open')
-    const iconClose = document.getElementById('icon-close')
 
-    if (!sidebarContainer || !obsahContainer || !sidebar || !toggle || !overlay) return
+    if (!sidebarContainer || !obsahContainer || !sidebar) return
 
     if (vsetkyKapitoly.length === 0) {
         obsahContainer.innerHTML = `
@@ -297,7 +315,7 @@ export function initFyziologia() {
     function vytvorHlavicku(kapitola) {
         return `
             <div class="mb-8 pb-6 border-b border-slate-200">
-                <h1 class="font-serif text-2xl sm:text-4xl md:text-5xl leading-tight text-slate-900 break-words">${escHtml(kapitola.nazov)}</h1>
+                <h1 class="font-serif text-2xl sm:text-4xl md:text-5xl leading-tight text-slate-900 wrap-break-word">${escHtml(kapitola.cistyNazov)}</h1>
             </div>
         `
     }
@@ -350,7 +368,7 @@ export function initFyziologia() {
                             Pokračovať tam, kde si skončil
                         </p>
                         <p class="text-sm font-medium text-slate-800 line-clamp-2">
-                            ${escHtml(poslednaKapitola.nazov)}
+                            ${escHtml(poslednaKapitola.cistyNazov)}
                         </p>
                     </div>
                     <a
@@ -364,8 +382,7 @@ export function initFyziologia() {
             `
             : ''
 
-        const jeNeoverena = kapitola.normalizovanyNazov.includes('neovereny obsah')
-        const neoverenaBanner = jeNeoverena
+        const neoverenaBanner = kapitola.jeNeoverena
             ? `
                 <div class="mb-6 inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-800">
                     <span class="size-2 rounded-full bg-amber-500 shrink-0"></span>
@@ -490,7 +507,7 @@ export function initFyziologia() {
 
         document.title = kapitola.jeUvod
             ? DEFAULT_TITLE
-            : `${kapitola.nazov} | Fyziológia | Fabian Smolár`
+            : `${kapitola.cistyNazov} | Fyziológia | Fabian Smolár`
 
         nastavAktivneTlacidlo({ scrollIntoView: scrollSidebar })
 
@@ -565,7 +582,7 @@ export function initFyziologia() {
         if (!kapId) return
 
         otvorKapitolu(kapId, { historyMode: 'push', scrollTop: true, scrollSidebar: false })
-        if (window.innerWidth < 1280) closeSidebar()
+        if (window.innerWidth < 1280) sidebarCtrl?.closeSidebar()
     })
 
     obsahContainer.addEventListener('click', (e) => {
@@ -615,65 +632,15 @@ export function initFyziologia() {
     obsahContainer.addEventListener('mouseover', obsluzPrefetchObsahu)
     obsahContainer.addEventListener('focusin', obsluzPrefetchObsahu)
 
-    // --- Hamburger (mobil) ---
-    function closeSidebar() {
-        sidebar.classList.remove('open')
-        overlay.classList.add('hidden')
-        iconOpen?.classList.remove('hidden')
-        iconClose?.classList.add('hidden')
-    }
-
-    toggle.addEventListener('click', () => {
-        const jeOtvoreny = sidebar.classList.contains('open')
-        if (jeOtvoreny) {
-            closeSidebar()
-        } else {
-            sidebar.classList.add('open')
-            overlay.classList.remove('hidden')
-            iconOpen?.classList.add('hidden')
-            iconClose?.classList.remove('hidden')
+    // --- Spoločný sidebar (mobil + desktop) ---
+    const sidebarCtrl = initSidebar({
+        storageKey: 'fyziologia-sidebar-collapsed',
+        onMobileOpen: () => {
             const aktivneTlacidlo = sidebarContainer.querySelector(
                 '.kapitola-btn[aria-current="page"]'
             )
             if (aktivneTlacidlo) scrollSidebarNaAktivnu(aktivneTlacidlo)
-        }
-    })
-
-    overlay.addEventListener('click', closeSidebar)
-
-    function jeDesktop() {
-        return window.innerWidth >= 1280
-    }
-
-    function nastavDesktopToggleText() {
-        if (!desktopToggle) return
-        const jeSkryty = document.body.classList.contains('sidebar-collapsed')
-        const popis = jeSkryty ? 'Zobraziť menu' : 'Skryť menu'
-        desktopToggle.setAttribute('title', popis)
-        desktopToggle.setAttribute('aria-label', popis)
-    }
-
-    function aplikujDesktopSidebarStav(jeSkryty) {
-        document.body.classList.toggle('sidebar-collapsed', jeSkryty)
-        nastavDesktopToggleText()
-    }
-
-    const ulozenySidebarStav = localStorage.getItem('fyziologia-sidebar-collapsed') === 'true'
-    aplikujDesktopSidebarStav(ulozenySidebarStav)
-
-    desktopToggle?.addEventListener('click', () => {
-        if (!jeDesktop()) return
-
-        const dalsiStav = !document.body.classList.contains('sidebar-collapsed')
-        aplikujDesktopSidebarStav(dalsiStav)
-        localStorage.setItem('fyziologia-sidebar-collapsed', String(dalsiStav))
-    })
-
-    window.addEventListener('resize', () => {
-        if (!jeDesktop()) {
-            closeSidebar()
-        }
-        nastavDesktopToggleText()
+        },
     })
 
     searchInput?.addEventListener('focus', () => {
@@ -698,7 +665,7 @@ export function initFyziologia() {
         if (!kapId) return
 
         otvorKapitolu(kapId, { historyMode: 'push', scrollTop: true, scrollSidebar: true })
-        if (window.innerWidth < 1280) closeSidebar()
+        if (window.innerWidth < 1280) sidebarCtrl?.closeSidebar()
     })
 
     window.addEventListener('popstate', () => {

@@ -1,4 +1,5 @@
 import { stages } from './embryologia-data.js'
+import { initSidebar } from '../components/sidebar.js'
 
 const farby = {
     blue: {
@@ -198,76 +199,16 @@ export function initEmbryologia() {
 
     sections.forEach((s) => observer.observe(s))
 
-    // Hamburger sidebar
-    const toggle = document.getElementById('sidebar-toggle')
-    const sidebar = document.getElementById('sidebar')
-    const overlay = document.getElementById('sidebar-overlay')
-    const iconOpen = document.getElementById('icon-open')
-    const iconClose = document.getElementById('icon-close')
+    // Spoločný sidebar (mobil + desktop)
+    const sidebarCtrl = initSidebar({ storageKey: 'embryologia-sidebar-collapsed' })
 
-    if (!toggle || !sidebar) return
-
-    function openSidebar() {
-        sidebar.classList.add('open')
-        overlay.classList.remove('hidden')
-        iconOpen.classList.add('hidden')
-        iconClose.classList.remove('hidden')
+    if (sidebarContainer) {
+        sidebarContainer.addEventListener('click', (e) => {
+            if (e.target.closest('a') && window.innerWidth < 1280) {
+                sidebarCtrl?.closeSidebar()
+            }
+        })
     }
-
-    function closeSidebar() {
-        sidebar.classList.remove('open')
-        overlay.classList.add('hidden')
-        iconOpen.classList.remove('hidden')
-        iconClose.classList.add('hidden')
-    }
-
-    toggle.addEventListener('click', () => {
-        sidebar.classList.contains('open') ? closeSidebar() : openSidebar()
-    })
-
-    overlay.addEventListener('click', closeSidebar)
-
-    document.getElementById('sidebar-nav').addEventListener('click', (e) => {
-        if (e.target.closest('a')) closeSidebar()
-    })
-
-    // Desktop skrytie / zobrazenie sidebaru
-    const desktopToggle = document.getElementById('sidebar-desktop-toggle')
-
-    function jeDesktop() {
-        return window.innerWidth >= 1280
-    }
-
-    function nastavDesktopToggleText() {
-        if (!desktopToggle) return
-        const jeSkryty = document.body.classList.contains('sidebar-collapsed')
-        const popis = jeSkryty ? 'Zobraziť menu' : 'Skryť menu'
-        desktopToggle.setAttribute('title', popis)
-        desktopToggle.setAttribute('aria-label', popis)
-    }
-
-    function aplikujDesktopSidebarStav(jeSkryty) {
-        document.body.classList.toggle('sidebar-collapsed', jeSkryty)
-        nastavDesktopToggleText()
-    }
-
-    const ulozenySidebarStav = localStorage.getItem('embryologia-sidebar-collapsed') === 'true'
-    aplikujDesktopSidebarStav(ulozenySidebarStav)
-
-    desktopToggle?.addEventListener('click', () => {
-        if (!jeDesktop()) return
-
-        const dalsiStav = !document.body.classList.contains('sidebar-collapsed')
-        aplikujDesktopSidebarStav(dalsiStav)
-        localStorage.setItem('embryologia-sidebar-collapsed', String(dalsiStav))
-    })
-
-    window.addEventListener('resize', () => {
-        if (!jeDesktop()) {
-            closeSidebar()
-        }
-        nastavDesktopToggleText()
-    })
 
     // Lightbox galéria pre obrázky
     const gallery = stages.filter((s) => Boolean(s.obrazok))
@@ -339,6 +280,8 @@ export function initEmbryologia() {
 
     let currentIndex = 0
     let isOpen = false
+    let lastFocusedTrigger = null
+    const focusableInLightbox = [lbClose, lbPrev, lbNext]
 
     function showSlide(index) {
         currentIndex = (index + gallery.length) % gallery.length
@@ -349,25 +292,31 @@ export function initEmbryologia() {
         lbMeta.textContent = `${item.den} · ${currentIndex + 1} / ${gallery.length}`
     }
 
-    function openLightbox(stageId) {
+    function openLightbox(stageId, trigger = null) {
         const idx = gallery.findIndex((s) => s.id === stageId)
         if (idx === -1) return
+        lastFocusedTrigger = trigger || document.activeElement
         showSlide(idx)
         lightbox.className = LB_OPEN_CLASS
         document.body.style.overflow = 'hidden'
         isOpen = true
+        lbClose.focus()
     }
 
     function closeLightbox() {
         lightbox.className = 'hidden'
         document.body.style.overflow = ''
         isOpen = false
+        if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
+            lastFocusedTrigger.focus()
+            lastFocusedTrigger = null
+        }
     }
 
     kartyContainer.addEventListener('click', (e) => {
         const trigger = e.target.closest('[data-lightbox-id]')
         if (!trigger) return
-        openLightbox(trigger.getAttribute('data-lightbox-id'))
+        openLightbox(trigger.getAttribute('data-lightbox-id'), trigger)
     })
 
     lbClose.addEventListener('click', closeLightbox)
@@ -388,9 +337,23 @@ export function initEmbryologia() {
 
     document.addEventListener('keydown', (e) => {
         if (!isOpen) return
-        if (e.key === 'Escape') closeLightbox()
-        else if (e.key === 'ArrowLeft') showSlide(currentIndex - 1)
-        else if (e.key === 'ArrowRight') showSlide(currentIndex + 1)
+        if (e.key === 'Escape') {
+            closeLightbox()
+        } else if (e.key === 'ArrowLeft') {
+            showSlide(currentIndex - 1)
+        } else if (e.key === 'ArrowRight') {
+            showSlide(currentIndex + 1)
+        } else if (e.key === 'Tab') {
+            const idx = focusableInLightbox.indexOf(document.activeElement)
+            e.preventDefault()
+            if (e.shiftKey) {
+                const prevIdx = idx <= 0 ? focusableInLightbox.length - 1 : idx - 1
+                focusableInLightbox[prevIdx].focus()
+            } else {
+                const nextIdx = idx === -1 || idx >= focusableInLightbox.length - 1 ? 0 : idx + 1
+                focusableInLightbox[nextIdx].focus()
+            }
+        }
     })
 
     let touchStartX = 0
