@@ -1,8 +1,14 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
     --font-sans: 'DM Sans', sans-serif;
     --font-serif: 'DM Serif Display', serif;
+}
+
+.dark {
+    color-scheme: dark;
 }
 
 /* ── Spoločný sidebar (Fyziológia + Embryológia) ─────────────── */
@@ -45,12 +51,53 @@
     color: white;
 }
 
+.dark .nav-stage.active {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
 .nav-stage.active .w-2 {
     background-color: white !important;
 }
 
 .stage-section {
     scroll-margin-top: 80px;
+}
+
+.dark .stage-section .text-blue-700 {
+    color: #93c5fd;
+}
+
+.dark .stage-section .text-cyan-700 {
+    color: #67e8f9;
+}
+
+.dark .stage-section .text-teal-700 {
+    color: #5eead4;
+}
+
+.dark .stage-section .text-violet-700 {
+    color: #c4b5fd;
+}
+
+.dark .stage-section .text-orange-700 {
+    color: #fdba74;
+}
+
+.dark .stage-section .text-red-700 {
+    color: #fca5a5;
+}
+
+.dark .stage-section .text-emerald-700 {
+    color: #6ee7b7;
+}
+
+.dark .stage-section .text-pink-700 {
+    color: #f9a8d4;
+}
+
+.dark .stage-section img {
+    filter: brightness(0.92);
 }
 
 /* ── Fyziológia (texty vložené z Wordu) ──────────────────────── */
@@ -71,6 +118,11 @@
     color: #0f172a;
 }
 
+.dark .text-obsah h2 {
+    color: #f1f5f9;
+    border-bottom-color: #334155;
+}
+
 .text-obsah > h2:first-child {
     margin-top: 0.5rem;
 }
@@ -83,6 +135,10 @@
     margin-top: 1.75rem;
     margin-bottom: 0.65rem;
     color: #1e293b;
+}
+
+.dark .text-obsah h3 {
+    color: #e2e8f0;
 }
 
 .text-obsah p {
@@ -131,15 +187,75 @@
     color: #0f172a;
 }
 
+.dark .text-obsah strong {
+    color: #f8fafc;
+}
+
 .text-obsah em {
     color: #475569;
     font-style: italic;
+}
+
+.dark .text-obsah em {
+    color: #cbd5e1;
 }
 
 .text-obsah img {
     max-width: 100%;
     height: auto;
     border-radius: 0.75rem;
+}
+
+.dark .text-obsah img {
+    filter: brightness(0.92);
+}
+
+/* ── Fyziológia: tabuľky a inline boxy v dark mode ───────────── */
+.dark .text-obsah .bg-white {
+    background-color: #0f172a;
+}
+
+.dark .text-obsah .bg-slate-50,
+.dark .text-obsah .bg-slate-50\/50 {
+    background-color: #1e293b;
+}
+
+.dark .text-obsah .border-slate-200,
+.dark .text-obsah .border-slate-100,
+.dark .text-obsah .divide-slate-100 > :not(:last-child) {
+    border-color: #334155;
+}
+
+.dark .text-obsah .text-slate-700 {
+    color: #e2e8f0;
+}
+
+.dark .text-obsah .text-slate-500 {
+    color: #94a3b8;
+}
+
+.dark .text-obsah .text-emerald-700 {
+    color: #6ee7b7;
+}
+
+.dark .text-obsah .hover\:text-emerald-800:hover {
+    color: #a7f3d0;
+}
+
+.dark .text-obsah .bg-amber-50 {
+    background-color: rgba(120, 53, 15, 0.28);
+}
+
+.dark .text-obsah .border-amber-200 {
+    border-color: rgba(245, 158, 11, 0.35);
+}
+
+.dark .text-obsah .text-amber-900 {
+    color: #fde68a;
+}
+
+.dark .text-obsah .text-amber-600 {
+    color: #fbbf24;
 }
 
 /* ── Fyziológia: jednotné boxy ───────────────────────────────── */
@@ -213,6 +329,20 @@ li > .fyzio-box {
     color: #7c2d12;
 }
 
+.dark .fyzio-klinicka {
+    background-color: rgba(124, 45, 18, 0.25);
+    border-color: rgba(234, 88, 12, 0.4);
+    color: #fed7aa;
+}
+
+.dark .fyzio-klinicka .fyzio-box-label {
+    color: #fb923c;
+}
+
+.dark .fyzio-klinicka .fyzio-box-title {
+    color: #ffedd5;
+}
+
 .fyzio-poznamka {
     background-color: #ecfdf5;
     border-color: #a7f3d0;
@@ -225,6 +355,20 @@ li > .fyzio-box {
 
 .fyzio-poznamka .fyzio-box-title {
     color: #064e3b;
+}
+
+.dark .fyzio-poznamka {
+    background-color: rgba(6, 78, 59, 0.28);
+    border-color: rgba(16, 185, 129, 0.4);
+    color: #a7f3d0;
+}
+
+.dark .fyzio-poznamka .fyzio-box-label {
+    color: #34d399;
+}
+
+.dark .fyzio-poznamka .fyzio-box-title {
+    color: #d1fae5;
 }
 
 .fyzio-ochrana {
@@ -241,6 +385,97 @@ li > .fyzio-box {
     color: #082f49;
 }
 
+.dark .fyzio-ochrana {
+    background-color: rgba(12, 74, 110, 0.3);
+    border-color: rgba(56, 189, 248, 0.35);
+    color: #bae6fd;
+}
+
+.dark .fyzio-ochrana .fyzio-box-label {
+    color: #38bdf8;
+}
+
+.dark .fyzio-ochrana .fyzio-box-title {
+    color: #e0f2fe;
+}
+
 .fyzio-inline-klinika {
     color: #c2410c;
+}
+
+.dark .fyzio-inline-klinika {
+    color: #fb923c;
+}
+
+/* ── Fyziológia: vizualizér pľúcnych objemov (2-40) v dark mode ─ */
+.dark .pv-root .pv-bar {
+    border-color: #334155;
+}
+
+.dark .pv-root .pv-tlc-label strong {
+    color: #e2e8f0;
+}
+
+.dark .pv-root .pv-btn {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+.dark .pv-root .pv-btn:hover {
+    background: #334155;
+    border-color: #64748b;
+}
+
+.dark .pv-root .pv-info {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+.dark .pv-root .pv-info-name,
+.dark .pv-root .pv-info-value {
+    color: #f8fafc;
+}
+
+.dark .pv-root .pv-info-eq {
+    background: #0f172a;
+    color: #cbd5e1;
+}
+
+.dark .pv-root .pv-info-desc {
+    color: #cbd5e1;
+}
+
+.dark .pv-root .pv-info-badge {
+    background: rgba(113, 63, 18, 0.55);
+    color: #fef08a;
+}
+
+.dark .pv-root .pv-lbl-irv {
+    color: #a5b4fc;
+}
+
+.dark .pv-root .pv-lbl-vt {
+    color: #86efac;
+}
+
+.dark .pv-root .pv-lbl-erv {
+    color: #6ee7b7;
+}
+
+.dark .pv-root .pv-lbl-rv {
+    color: #93c5fd;
+}
+
+.dark .pv-root .pv-lbl-val {
+    color: #cbd5e1;
+}
+
+.dark .pv-root .pv-footnote {
+    border-top-color: #334155;
+    color: #94a3b8;
+}
+
+.dark .pv-root .pv-footnote strong {
+    color: #cbd5e1;
 }

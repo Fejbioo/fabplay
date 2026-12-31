@@ -36,10 +36,21 @@
             href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&display=swap"
             rel="stylesheet" />
 
+        <script>
+            try {
+                var t = localStorage.getItem('fabplay-theme')
+                if (
+                    t === 'dark' ||
+                    (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)
+                ) {
+                    document.documentElement.classList.add('dark')
+                }
+            } catch {}
+        </script>
         <script type="module" src="/src/main.js"></script>
     </head>
 
-    <body class="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col">
+    <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col transition-colors">
         <div id="navbar"></div>
 
         <main class="flex-1 w-full max-w-7xl mx-auto px-6 py-12 lg:py-20">
@@ -47,7 +58,7 @@
                 <h1 class="font-serif text-4xl md:text-5xl leading-tight mb-6 mt-2">
                     Študijné materiály
                 </h1>
-                <p class="text-slate-500 text-lg leading-relaxed">
+                <p class="text-slate-500 dark:text-slate-400 text-lg leading-relaxed">
                     Zbierka mojich poznámok, vypracovaných otázok a Anki kartičiek. Všetko je voľne
                     dostupné na stiahnutie. Dúfam, že ti to uľahčí štúdium.
                 </p>
@@ -83,13 +94,13 @@
                                 d="m21 21-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0Z" />
                         </svg>
                         <input
-                            class="w-full py-2.5 pr-3.5 pl-9 border border-slate-200 rounded-lg bg-white text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-slate-400"
+                            class="w-full py-2.5 pr-3.5 pl-9 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-slate-400 dark:focus:border-slate-500"
                             type="search"
                             id="materialySearch"
                             placeholder="Hľadať materiál, tému…"
                             autocomplete="off" />
                     </div>
-                    <span class="text-sm text-slate-500 whitespace-nowrap" id="materialyCount"></span>
+                    <span class="text-sm text-slate-500 dark:text-slate-400 whitespace-nowrap" id="materialyCount"></span>
                 </div>
 
                 <!-- Filtre predmetov — vypĺňa sa z materialy-data.js -->
@@ -103,7 +114,7 @@
             <div id="materialyList"></div>
 
             <!-- Empty state -->
-            <p class="hidden text-center py-14 text-slate-500 text-sm" id="materialyEmpty">
+            <p class="hidden text-center py-14 text-slate-500 dark:text-slate-400 text-sm" id="materialyEmpty">
                 Žiadne materiály nevyhovujú tvojmu hľadaniu.
             </p>
         </main>

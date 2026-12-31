@@ -61,7 +61,7 @@ export const SEKCIE = [
                 velkost: '13.6 MB',
                 subor: '/files/anatomia/organovky/peritoneum.pdf',
                 download: 'Peritoneum.pdf',
-                popis: '',
+                popis: 'Prehľad peritonea, duplikatúr, recesov a uloženia orgánov v brušnej dutine (intraperitoneálne, retroperitoneálne).',
             },
         ],
     },
@@ -85,7 +85,7 @@ export const SEKCIE = [
                 velkost: '2.4 MB',
                 subor: '/files/anatomia/cievy/arteria-carotis-externa.pdf',
                 download: 'Arteria carotis externa.pdf',
-                popis: '',
+                popis: 'Priebeh, vetvenie a zásobované oblasti vonkajšej krkavice (predné, mediálne, zadné a koncové vetvy).',
             },
             {
                 nazov: 'Arteria carotis interna a Arteria vertebralis',
@@ -93,7 +93,7 @@ export const SEKCIE = [
                 velkost: '1.4 MB',
                 subor: '/files/anatomia/cievy/arteria-carotis-interna-a-vertebralis.pdf',
                 download: 'Arteria carotis interna a Arteria vertebralis.pdf',
-                popis: '',
+                popis: 'Úseky, vetvenie a priebeh vnútornej krkavice a vertebrálnej tepny vrátane vstupu do lebečnej dutiny.',
             },
             {
                 nazov: 'Artérie mozgu',
@@ -101,7 +101,7 @@ export const SEKCIE = [
                 velkost: '0.4 MB',
                 subor: '/files/anatomia/cievy/arterie-mozgu.pdf',
                 download: 'Artérie mozgu.pdf',
-                popis: '',
+                popis: 'Tepenné zásobenie mozgu, Willisov okruh a hlavné povodia mozgovej kôry a hlbokých štruktúr.',
             },
             {
                 nazov: 'Vena jugularis interna',
@@ -109,7 +109,7 @@ export const SEKCIE = [
                 velkost: '2.7 MB',
                 subor: '/files/anatomia/cievy/vena-jugularis-interna.pdf',
                 download: 'Vena jugularis interna.pdf',
-                popis: '',
+                popis: 'Priebeh, intrakraniálne a extrakraniálne prítoky vnútornej hrdlovej žily a odtok venóznej krvi z hlavy a krku.',
             },
             {
                 nazov: 'Srdce',
@@ -117,7 +117,7 @@ export const SEKCIE = [
                 velkost: '3.1 MB',
                 subor: '/files/anatomia/cievy/srdce.pdf',
                 download: 'Srdce.pdf',
-                popis: '',
+                popis: 'Anatómia srdca, jeho dutiny, chlopne, prevodový systém a cievne zásobenie myokardu.',
             },
             {
                 nazov: 'Veny trupu',
@@ -125,7 +125,7 @@ export const SEKCIE = [
                 velkost: '0.6 MB',
                 subor: '/files/anatomia/cievy/veny-trupu.pdf',
                 download: 'Veny trupu.pdf',
-                popis: '',
+                popis: 'Prehľad hornej a dolnej dutej žily, azygózneho systému a hlavných prítokov žíl trupu.',
             },
         ],
     },
@@ -221,7 +221,7 @@ export const SEKCIE = [
                 velkost: '4.8 MB',
                 subor: '/files/anatomia/cns/medula-spinalis.pdf',
                 download: 'Medulla spinalis.pdf',
-                popis: '',
+                popis: 'Vonkajšia a vnútorná stavba miechy, obaly, segmentácia a základná organizácia sivej a bielej hmoty.',
             },
             {
                 nazov: 'Bazálne gangliá',
@@ -229,7 +229,7 @@ export const SEKCIE = [
                 velkost: '0.5 MB',
                 subor: '/files/anatomia/cns/bazalne-ganglia.pdf',
                 download: 'Bazálne gangliá.pdf',
-                popis: '',
+                popis: 'Štruktúry bazálnych ganglií, ich vzájomné zapojenie a hlavné funkčné okruhy v CNS.',
             },
             {
                 nazov: 'Motorické dráhy',
@@ -237,7 +237,7 @@ export const SEKCIE = [
                 velkost: '2.0 MB',
                 subor: '/files/anatomia/cns/motoricke-drahy.pdf',
                 download: 'Motorické dráhy.pdf',
-                popis: '',
+                popis: 'Prehľad pyramídovej a extrapyramídových zostupných dráh, ich kríženia a zapojenia motoneurónov.',
             },
             {
                 nazov: 'Senzitívne dráhy',
@@ -245,7 +245,7 @@ export const SEKCIE = [
                 velkost: '1.8 MB',
                 subor: '/files/anatomia/cns/senzitivne-drahy.pdf',
                 download: 'Senzitívne dráhy.pdf',
-                popis: '',
+                popis: 'Priebeh vzostupných dráh citlivosti (anterolaterálny systém, zadné povrazce, spinocerebelárne dráhy) a ich prepojenia.',
             },
         ],
     },

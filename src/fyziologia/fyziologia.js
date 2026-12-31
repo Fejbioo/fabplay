@@ -182,7 +182,7 @@ function renderSidebar(normalizovanyDotaz = '', fulltextIndex = null) {
                             <button
                                 type="button"
                                 data-id="${escHtml(kap.id)}"${neoverenaAttr}
-                                class="kapitola-btn w-full text-left px-3 py-2 text-[14px] text-slate-600 rounded-md hover:bg-emerald-50 hover:text-emerald-700 transition-colors flex items-start justify-between gap-2"
+                                class="kapitola-btn w-full text-left px-3 py-2 text-[14px] text-slate-600 dark:text-slate-300 rounded-md hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors flex items-start justify-between gap-2"
                             >
                                 <span class="min-w-0">${escHtml(nazov)}</span>
                                 ${neoverenaBodka}
@@ -236,7 +236,7 @@ export function initFyziologia() {
             id="kapitola-search"
             type="search"
             placeholder="Vyhľadať slovo..."
-            class="w-full rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-200 focus:border-emerald-400"
+            class="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 dark:focus:ring-emerald-900 focus:border-emerald-400 dark:focus:border-emerald-600"
         />
         <p id="kapitola-search-status" class="mt-1.5 px-1 text-[11px] text-slate-400 hidden" aria-live="polite"></p>
     `
@@ -307,7 +307,7 @@ export function initFyziologia() {
     function vytvorNotFoundBanner(notFound) {
         if (!notFound) return ''
         return `
-            <div role="status" class="mb-6 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800">
+            <div role="status" class="mb-6 flex items-center gap-2 rounded-lg border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2.5 text-sm text-amber-800 dark:text-amber-200">
                 <span>Požadovaná kapitola sa nenašla. Zobrazujeme úvodné informácie.</span>
             </div>
         `
@@ -315,8 +315,8 @@ export function initFyziologia() {
 
     function vytvorHlavicku(kapitola) {
         return `
-            <div class="mb-8 pb-6 border-b border-slate-200">
-                <h1 class="font-serif text-2xl sm:text-4xl md:text-5xl leading-tight text-slate-900 wrap-break-word">${escHtml(kapitola.cistyNazov)}</h1>
+            <div class="mb-8 pb-6 border-b border-slate-200 dark:border-slate-800">
+                <h1 class="font-serif text-2xl sm:text-4xl md:text-5xl leading-tight text-slate-900 dark:text-slate-100 wrap-break-word">${escHtml(kapitola.cistyNazov)}</h1>
             </div>
         `
     }
@@ -331,7 +331,7 @@ export function initFyziologia() {
                 <a
                     href="${escHtml(vytvorUrlPreKapitolu(prevKap))}"
                     data-kap-id="${escHtml(prevKap.id)}"
-                    class="kapitola-nav-link inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
+                    class="kapitola-nav-link inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
                 >
                     ← Predchádzajúca
                 </a>
@@ -343,7 +343,7 @@ export function initFyziologia() {
                 <a
                     href="${escHtml(vytvorUrlPreKapitolu(nextKap))}"
                     data-kap-id="${escHtml(nextKap.id)}"
-                    class="kapitola-nav-link inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
+                    class="kapitola-nav-link inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
                 >
                     Ďalšia →
                 </a>
@@ -351,7 +351,7 @@ export function initFyziologia() {
             : ''
 
         return `
-            <nav aria-label="Navigácia medzi kapitolami" class="mt-12 pt-6 border-t border-slate-200 flex items-center justify-between gap-4">
+            <nav aria-label="Navigácia medzi kapitolami" class="mt-12 pt-6 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
                 ${prevBtn}
                 ${nextBtn}
             </nav>
@@ -403,12 +403,12 @@ export function initFyziologia() {
         const poslednaKapitola = kapitola.jeUvod ? nacitajPoslednuKapitolu() : null
         const continueBanner = poslednaKapitola
             ? `
-                <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3.5">
+                <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/35 px-4 py-3.5">
                     <div class="min-w-0">
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-0.5">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-0.5">
                             Pokračovať tam, kde si skončil
                         </p>
-                        <p class="text-sm font-medium text-slate-800 line-clamp-2">
+                        <p class="text-sm font-medium text-slate-800 dark:text-slate-100 line-clamp-2">
                             ${escHtml(poslednaKapitola.cistyNazov)}
                         </p>
                     </div>
@@ -425,7 +425,7 @@ export function initFyziologia() {
 
         const neoverenaBanner = kapitola.jeNeoverena
             ? `
-                <div class="mb-6 inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-800">
+                <div class="mb-6 inline-flex items-center gap-2 rounded-lg border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2 text-xs font-medium text-amber-800 dark:text-amber-200">
                     <span class="size-2 rounded-full bg-amber-500 shrink-0"></span>
                     <span>Neoverený obsah – táto kapitola zatiaľ neprešla odbornou revíziou.</span>
                 </div>
@@ -437,7 +437,7 @@ export function initFyziologia() {
             ${vytvorHlavicku(kapitola)}
             ${continueBanner}
             ${neoverenaBanner}
-            <div class="text-obsah text-slate-700 leading-relaxed space-y-4">
+            <div class="text-obsah text-slate-700 dark:text-slate-300 leading-relaxed space-y-4">
                 ${obsahHtml}
             </div>
             ${vytvorSpodnuNavigaciu(kapitola)}
@@ -467,11 +467,11 @@ export function initFyziologia() {
             ${vytvorHlavicku(kapitola)}
             <div role="status" aria-live="polite" class="space-y-4 py-2 animate-pulse">
                 <p class="text-sm text-slate-400">Načítavam kapitolu…</p>
-                <div class="h-4 bg-slate-100 rounded w-11/12"></div>
-                <div class="h-4 bg-slate-100 rounded w-full"></div>
-                <div class="h-4 bg-slate-100 rounded w-4/5"></div>
-                <div class="h-4 bg-slate-100 rounded w-5/6 mt-6"></div>
-                <div class="h-4 bg-slate-100 rounded w-2/3"></div>
+                <div class="h-4 bg-slate-100 dark:bg-slate-800 rounded w-11/12"></div>
+                <div class="h-4 bg-slate-100 dark:bg-slate-800 rounded w-full"></div>
+                <div class="h-4 bg-slate-100 dark:bg-slate-800 rounded w-4/5"></div>
+                <div class="h-4 bg-slate-100 dark:bg-slate-800 rounded w-5/6 mt-6"></div>
+                <div class="h-4 bg-slate-100 dark:bg-slate-800 rounded w-2/3"></div>
             </div>
             ${vytvorSpodnuNavigaciu(kapitola)}
         `
@@ -481,8 +481,8 @@ export function initFyziologia() {
         obsahContainer.innerHTML = `
             ${vytvorNotFoundBanner(notFound)}
             ${vytvorHlavicku(kapitola)}
-            <div role="alert" class="rounded-xl border border-amber-200 bg-amber-50 px-5 py-6 text-center space-y-4">
-                <p class="text-sm text-amber-900">
+            <div role="alert" class="rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 px-5 py-6 text-center space-y-4">
+                <p class="text-sm text-amber-900 dark:text-amber-200">
                     Nepodarilo sa načítať obsah kapitoly. Skontroluj pripojenie na internet a skús to znova.
                 </p>
                 <button
@@ -505,9 +505,12 @@ export function initFyziologia() {
         sidebarContainer.querySelectorAll('.kapitola-btn').forEach((btn) => {
             const jeAktivne = btn.getAttribute('data-id') === aktivnaKapitolaId
             btn.classList.toggle('bg-emerald-50', jeAktivne)
+            btn.classList.toggle('dark:bg-emerald-950/60', jeAktivne)
             btn.classList.toggle('text-emerald-700', jeAktivne)
+            btn.classList.toggle('dark:text-emerald-300', jeAktivne)
             btn.classList.toggle('font-semibold', jeAktivne)
             btn.classList.toggle('text-slate-600', !jeAktivne)
+            btn.classList.toggle('dark:text-slate-300', !jeAktivne)
             if (jeAktivne) {
                 btn.setAttribute('aria-current', 'page')
                 aktivneTlacidlo = btn

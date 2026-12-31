@@ -8,14 +8,15 @@ import { PREDMETY, SEKCIE } from './materialy-data.js'
 const PILL_BASE =
     'filter-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold uppercase tracking-widest cursor-pointer transition-colors select-none'
 const PILL_INACTIVE =
-    'border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900'
-const PILL_DEFAULT_ACTIVE = 'border-slate-900 bg-slate-900 text-white'
+    'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-500 hover:text-slate-900 dark:hover:text-white'
+const PILL_DEFAULT_ACTIVE =
+    'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
 
 const SUB_PILL_BASE =
     'sub-pill inline-flex items-center px-3 py-1 rounded-full border text-xs font-medium cursor-pointer transition-colors select-none'
 
 const ICON_PDF = `
-    <div class="p-2.5 bg-red-50 text-red-500 rounded-lg">
+    <div class="p-2.5 bg-red-50 dark:bg-red-950/50 text-red-500 dark:text-red-400 rounded-lg">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
         </svg>
@@ -23,7 +24,7 @@ const ICON_PDF = `
 `
 
 const ICON_APKG = `
-    <div class="p-2.5 bg-blue-50 text-blue-500 rounded-lg">
+    <div class="p-2.5 bg-blue-50 dark:bg-blue-950/50 text-blue-500 dark:text-blue-400 rounded-lg">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
         </svg>
@@ -58,43 +59,63 @@ function sklonujMaterial(pocet) {
 function renderKarta(item) {
     const isApkg = item.typ === 'APKG'
     const icon = isApkg ? ICON_APKG : ICON_PDF
-    const btnClass = isApkg
-        ? 'bg-blue-500 hover:bg-blue-600'
-        : 'bg-slate-900 hover:bg-slate-700'
-    const btnLabel = isApkg ? 'Stiahnuť balíček' : 'Stiahnuť súbor'
     const hasPopis = Boolean(item.popis && item.popis.trim())
 
+    const actions = isApkg
+        ? `
+            <a
+                href="${escHtml(item.subor)}"
+                download="${escHtml(item.download)}"
+                class="block w-full py-2.5 px-4 bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold rounded-lg transition-colors text-center"
+            >
+                Stiahnuť balíček
+            </a>
+        `
+        : `
+            <div class="grid grid-cols-2 gap-2.5">
+                <a
+                    href="${escHtml(item.subor)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center justify-center py-2.5 px-3 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-900 dark:hover:border-slate-400 hover:text-slate-900 dark:hover:text-white text-sm font-semibold rounded-lg transition-colors text-center"
+                >
+                    Náhľad
+                </a>
+                <a
+                    href="${escHtml(item.subor)}"
+                    download="${escHtml(item.download)}"
+                    class="inline-flex items-center justify-center py-2.5 px-3 bg-slate-900 hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white text-white text-sm font-semibold rounded-lg transition-colors text-center"
+                >
+                    Stiahnuť
+                </a>
+            </div>
+        `
+
     return `
-        <div class="bg-white border border-slate-200 rounded-xl p-6 hover:shadow-md hover:border-slate-300 transition-all flex flex-col h-full">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all flex flex-col h-full">
             <div class="flex items-start justify-between mb-4">
                 ${icon}
-                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider bg-slate-100 px-2 py-1 rounded">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">
                     ${escHtml(item.typ)} • ${escHtml(item.velkost)}
                 </span>
             </div>
             <div class="flex-1">
-                <h3 class="font-bold text-lg ${hasPopis ? 'mb-2' : 'mb-6'}">${escHtml(item.nazov)}</h3>
+                <h3 class="font-bold text-lg text-slate-900 dark:text-slate-100 ${hasPopis ? 'mb-2' : 'mb-6'}">${escHtml(item.nazov)}</h3>
                 ${
                     hasPopis
-                        ? `<p class="text-sm text-slate-500 leading-relaxed mb-6">${escHtml(item.popis)}</p>`
+                        ? `<p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-6">${escHtml(item.popis)}</p>`
                         : ''
                 }
             </div>
-            <a
-                href="${escHtml(item.subor)}"
-                download="${escHtml(item.download)}"
-                class="block w-full py-2.5 px-4 ${btnClass} text-white text-sm font-semibold rounded-lg transition-colors text-center"
-            >
-                ${btnLabel}
-            </a>
+            ${actions}
         </div>
     `
 }
 
 function renderComingSoon() {
     return `
-        <div class="bg-slate-50 border border-slate-200 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center h-full min-h-62.5">
-            <p class="text-slate-400 text-sm font-medium">
+        <div class="bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center h-full min-h-62.5">
+            <p class="text-slate-400 dark:text-slate-500 text-sm font-medium">
                 Ďalšie materiály sa pripravujú...
             </p>
         </div>
@@ -227,8 +248,8 @@ export function initMaterialy() {
 
             htmlParts.push(`
                 <section class="mb-14">
-                    <div class="flex items-baseline justify-between gap-4 border-b border-slate-200 pb-4 mb-6">
-                        <h2 class="text-2xl font-bold text-slate-900">${escHtml(sekcia.nazov)}</h2>
+                    <div class="flex items-baseline justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4 mb-6">
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-100">${escHtml(sekcia.nazov)}</h2>
                         <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 whitespace-nowrap">
                             ${matched.length} ${sklonujMaterial(matched.length)}
                         </span>
